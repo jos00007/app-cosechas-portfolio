@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingreso al sistema</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+
+<div class="login-container">
+    <h2 class="login-title">Ingreso al sistema de huertas</h2>
+
+    {% if error %}
+        <div class="login-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="login-form">
+        <label>Usuario</label>
+        <input type="text" name="usuario" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="password" required>
+
+        <button type="submit" class="btn-login">Entrar</button>
+    </form>
+</div>
+
+</body>
+</html>
+

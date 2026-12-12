@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Nuevo usuario{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Nuevo usuario</h2>
+            <button type="button" class="btn-primary" id="guardarUsuario">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Usuarios" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de usuario</label>
+                    <input type="text" id="cNombre" placeholder="Escribe el nombre" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 2;">
+                    <label>Contraseña</label>
+                    <input type="password" id="cPassword" placeholder="Escribe la contraseña" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 2;">
+                    <label>Repite la Contraseña</label>
+                    <input type="password" id="cPassword2"
+                        placeholder="Repite la contraseña"
+                        maxlength="100"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Rol</label>
+                    <select id="cRol">
+                        <option value="Lectura">LECTURA</option>
+                        <option value="Captura">CAPTURA</option>
+                        <option value="ADMIN">ADMINISTRADOR</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cCliente = document.getElementById("cNombre");
+
+cCliente.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cCliente.value = cCliente.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+document.getElementById("guardarUsuario").addEventListener("click", async () => {
+    // Capturamos los valores del formulario
+    const cNombre = document.getElementById("cNombre").value.trim();
+    const cPassword = document.getElementById("cPassword").value.trim();
+    const cPassword2 = document.getElementById("cPassword2").value.trim();
+    const cRol = document.getElementById("cRol").value.trim();
+
+    // Validación rápida
+    if (!cNombre) {
+        alert("Debes ingresar el nombre del usuario");
+        return;
+    }
+
+    if (!cPassword) {
+        alert("Debes ingresar la contraseña del usuario");
+        return;
+    }
+
+    if (cPassword !== cPassword2) {
+        alert("Las contraseñas no coinciden");
+        return;
+    }
+
+    try {
+        // Enviamos los datos vía POST
+        const response = await fetch("/usuario/nuevo", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+                cPassword: cPassword,
+                cRol: cRol
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Usuario guardado correctamente");
+            // Limpiamos el formulario si quieres
+            document.getElementById("Usuarios").reset();
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Nueva cuadrilla{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Nueva cuadrilla</h2>
+            <button type="button" class="btn-primary" id="guardarCuadrilla">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Cuadrillas" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de cuadrilla</label>
+                    <input type="text" id="cNombre" placeholder="Escribe el nombre" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cNombre = document.getElementById("cNombre");
+
+cNombre.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cNombre.value = cNombre.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+document.getElementById("guardarCuadrilla").addEventListener("click", async () => {
+    // Capturamos los valores del formulario
+    const cNombre = document.getElementById("cNombre").value.trim();
+
+    // Validación rápida
+    if (!cNombre) {
+        alert("Debes ingresar el nombre de la huerta");
+        return;
+    }
+
+    try {
+        // Enviamos los datos vía POST
+        const response = await fetch("/cuadrillas/nuevo", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Cuadrilla guardada correctamente");
+            // Limpiamos el formulario si quieres
+            document.getElementById("Cuadrillas").reset();
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

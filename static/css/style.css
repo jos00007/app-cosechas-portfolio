@@ -1,0 +1,856 @@
+/* Estilos para la página de login*/
+/* Fondo general */
+.login-body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff942f, #ff5f2f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+}
+
+/* Contenedor */
+.login-container {
+    background: #fff;
+    padding: 35px;
+    width: 320px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* Título */
+.login-title {
+    margin: 0 0 20px 0;
+    text-align: center;
+    color: #000000;
+}
+
+/* Error */
+.login-error {
+    background: #ffd6d6;
+    color: #9c0000;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Formulario */
+.login-form label {
+    font-size: 14px;
+    color: #333;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0 15px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.login-form input:focus {
+    outline: none;
+    border-color: #ff5f2f;
+}
+
+/* Botón */
+.btn-login {
+    width: 100%;
+    padding: 10px;
+    background: #702d00;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.btn-login:hover {
+    background: #ff5f2f;
+}
+
+/* Estilos generales */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    height: 70px;
+    padding: 0 20px;
+
+    background: linear-gradient(90deg, #ff5f2f, #ff942f);
+    color: #fff;
+
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    overflow: visible;
+
+    position: relative;
+    z-index: 10;
+}
+
+.header-left,
+.header-center,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-center {
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.2;
+}
+
+/* Usuario en el centro del header */
+.header-center .user {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* Dropdown de usuario */
+.user-dropdown {
+    position: relative;
+}
+
+.user-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 6px 10px;
+}
+
+.user-btn:hover {
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+}
+
+/* Ajustes del dropdown del usuario */
+.user-dropdown .dropdown-content {
+    right: 0;
+    left: auto;
+    background: white;
+    min-width: 140px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+
+.user-dropdown .dropdown-content a {
+    color: #333;
+    font-size: 14px;
+}
+
+.user-dropdown .dropdown-content a:hover {
+    background: #ff5f2f;
+    color: white;
+}
+
+.header-center .date {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.header-right img {
+    height: 48px;
+    border-radius: 6px;
+    border: 2px solid rgba(255,255,255,0.6);
+}
+
+.container {
+    display: flex;
+    position: relative;
+    z-index: 1;
+}
+
+.sidebar {
+    width: 150px;
+    background: linear-gradient(#ff942f,#ff5f2f);
+    padding: 15px;
+}
+
+.content {
+    flex: 1;
+    padding: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+th {
+    background-color: #f70303;
+    color: white;
+    padding: 8px;
+    text-align: left;
+}
+
+td {
+    padding: 6px;
+    border-bottom: 1px solid #ddd;
+}
+
+td.num {
+    text-align: right;
+    font-family: Consolas, monospace;
+}
+
+/* Estilos para el menú desplegable */
+.dropdown {
+    position: relative;
+}
+
+.dropbtn {
+    background: rgba(255,255,255,0.9);
+    color: #702d00;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+.dropbtn:hover {
+    background: #fff;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+
+    background: #fff;
+    min-width: 160px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    border-radius: 4px;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.dropdown-content a {
+    padding: 10px 10px;
+    color: #702d00;
+    font-size: 16px;
+    line-height: 2;
+    white-space: nowrap;
+}
+
+.dropdown-content a:hover {
+    background: #ffed01;
+    color: #000;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Estilos para tablas con clase "grid" */
+/* Estilo nuumero con alineación a la derecha y fuente monoespaciada */
+.grid td.num {
+    text-align: right;
+    font-family: Consolas, "Courier New", monospace;
+    padding-right: 8px;
+}
+
+/* Estilos de filas alternadas */
+.grid tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.grid tbody tr:nth-child(even) {
+    background-color: #83838341;
+}
+
+/* Mantener el hover legible */
+.grid tbody tr:hover {
+    background-color: #dbe9f5;
+}
+
+/* Estilos para encabezados y pies de tabla */
+.grid table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.grid th {
+    background: #84bdff;
+    color: rgb(0, 0, 0);
+}
+
+.grid td, .grid th {
+    border: 1px solid #ccc;
+    padding: 6px;
+}
+
+.grid tfoot th {
+    background: #1f4e79;
+    color: white;
+    font-weight: bold;
+}
+.grid tfoot td {
+    background: #1f4e79;
+    color: white;
+    font-weight: bold;
+}
+
+/* Utilidades */
+.fw { width: 100%; }
+.w40p { width: 42%; }
+.w60p { width: 56%; }
+.fl { float: left; }
+.fr { float: right; }
+.cb { clear: both; }
+
+.dashbox {
+    background: #fff;
+    border: 1px solid #bbb;
+    margin-bottom: 20px;
+    box-shadow: 0 0 4px rgba(0,0,0,.15);
+    box-sizing: border-box;
+}
+
+.dashbox .title {
+    background: linear-gradient(#ffb950,#cc4a0d);
+    color: white;
+    padding: 8px 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #6625ff;
+}
+
+.frame {
+    padding: 10px;
+}
+
+/*--SEMAFORO--*/
+.center {
+    text-align: center;
+}
+
+.status {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.status.ok {
+    background-color: #28a745;   /* verde */
+}
+
+.status.bad {
+    background-color: #dc3545;   /* rojo */
+}
+
+/* Estilos para la lista de productos en la barra lateral */
+.product-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.product-list li {
+    margin-bottom: 6px;
+}
+
+.product-list li a {
+    display: block;
+    padding: 10px;
+    border: 1px solid #bbb;
+    background: #f4f4f4;
+    text-decoration: none;
+    color: #333;
+    border-radius: 4px;
+}
+
+.product-list li.active a {
+    background: #2c7a4b;
+    color: white;
+    border-color: #2c7a4b;
+    font-weight: bold;
+}
+
+.product-list li:not(.active) a:hover {
+    background: #e0e0e0;
+}
+
+/* ===== MENÚ (Ventas, Informes, Empacadoras, etc) ===== */
+.menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-list li {
+    margin-bottom: 8px;
+}
+
+.menu-list a {
+    display: block;
+    padding: 10px 14px;
+    background: #f1f1f1;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #222;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.menu-list a:hover {
+    background: #dbe9f5;
+    transform: translateX(4px);
+}
+
+/* Estilo especial para "Volver" */
+.menu-list li.back a {
+    background: #ffe5e5;
+    color: #900;
+}
+
+.menu-list li.back a:hover {
+    background: #ffcccc;
+}
+
+.menu-list li.active a {
+    background: #2c7a4b;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* ===== LISTA DE HUERTAS EN CORTES ===== */
+.huerta-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+}
+
+.huerta-list li {
+    margin-bottom: 6px;
+}
+
+.huerta-list a {
+    display: block;
+    padding: 8px 12px;
+    background: #f1f1f1;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #222;
+}
+
+.huerta-list li.active a {
+    background: #2c7a4b;
+    color: white;
+    font-weight: bold;
+}
+
+/* Estilos para la lista de ventas en la barra lateral */
+.ventas-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ventas-list li {
+    margin-bottom: 6px;
+}
+
+.ventas-list li a {
+    display: block;
+    padding: 10px;
+    border: 1px solid #bbb;
+    background: #f4f4f4;
+    text-decoration: none;
+    color: #333;
+    border-radius: 4px;
+}
+
+.ventas-list li.active a {
+    background: #2c7a4b;
+    color: white;
+    border-color: #2c7a4b;
+    font-weight: bold;
+}
+
+.ventas-list li:not(.active) a:hover {
+    background: #e0e0e0;
+}
+
+/* Estilos para botones de acción en cortes */
+.actions {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.btn-edit,
+.btn-delete {
+    display: inline-block;
+    padding: 2px 4px;
+    margin: 0 2px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.btn-edit {
+    background: #ffc107;
+    color: #000;
+}
+
+.btn-edit:hover {
+    background: #e0a800;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background: #b52a37;
+}
+
+.btn-pay {
+    display: inline-block;
+    padding: 2px 4px;
+    margin: 0 2px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    background: #888888;   /* verde = pagado */
+    color: #fff;
+}
+
+.btn-pay:hover {
+    background: #1e7e34;
+}
+
+.btn-invoiced {
+    background: #28a745;
+    color: #000;
+}
+
+.btn-paid {
+    background: #ffc107;
+    color: #fff;
+}
+
+/* Estilos para la barra de título con botón "Nuevo corte" */
+.title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(#ffb950,#cc4a0d);        /* mismo fondo que el título */
+    color: white;
+    padding: 10px 14px;
+    border-radius: 6px 6px 0 0;
+}
+
+.title-bar .title {
+    font-size: 18px;
+    font-weight: 600;
+    padding: 0;
+    margin: 0;
+    background: none;           /* elimina cajas internas */
+}
+
+.btn-add {
+    background: #198754;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.btn-add:hover {
+    background: #ff0000;
+}
+
+/* Estilos para el formulario de edición/creación de cortes */
+.form-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 10px 15px;
+    max-width: 600px;
+}
+
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-save {
+    background: #198754;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.cutform {
+    background: linear-gradient(#ffb950,#cc4a0d);
+    padding: 20px;
+}
+
+.cutform .form {
+    background: #feffc4;
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 0 6px rgba(0,0,0,.08);
+}
+
+/* GRUPOS */
+.cut-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 12px;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.il {
+    display: flex;
+    flex-direction: column;
+}
+
+/* TAMAÑOS */
+.il {
+    flex: none;
+}
+
+.il.dolar {
+    flex: 0 0 50px;   /* ancho fijo */
+    max-width: 50px;
+}
+
+.il.dolar label {
+    text-align: center;
+    font-size: 12px;
+}
+
+.il.dolar input {
+    width: 50px;
+    height: 13px;
+    align-self: center;
+}
+
+/* Estilo exclusivo para el checkbox de dólar */
+#chkDolar {
+    width: 50px;
+    height: 13px;
+    align-self: flex-start;   /* evita que se estire por flex */
+    margin-top: 6px;
+    cursor: pointer;
+}
+
+.w100 {
+    width: 100%;
+}
+
+/* LABELS */
+.cutform label {
+    font-size: 13px;
+    color: #000000;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+/* INPUTS */
+.cutform input,
+.cutform select {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.cutform input:disabled {
+    background: #e9ecef;
+    font-weight: bold;
+}
+
+/* BOTONES */
+.cutform button {
+    padding: 8px 14px;
+    background: #1f4e79;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cutform button:hover {
+    background: #163a5a;
+}
+
+.btn-primary {
+    background: #198754;
+}
+
+.btn-primary:hover {
+    background: #157347;
+}
+
+.btn-secondary {
+    background: #6b6b6b;      /* azul */
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    left:90%;
+}
+
+.btn-secondary:hover {
+    background: #ffffff1c;
+    color: #000;
+}
+
+/* Ícono de candado */
+.lock {
+    cursor: help;
+    font-size: 18px;
+}
+
+/* TÍTULO */
+.cutform h2 {
+    text-align: center;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    margin-top: -10px;
+}
+
+/* Estilos para catalogos */
+/* PANEL GENERAL */
+.client-panel {
+    background-color: #f8f9fa;  /* gris claro */
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 650px;   /* ancho compacto */
+    margin: 20px auto;  /* centrado */
+}
+
+/* CABECERA DEL PANEL */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+}
+
+/* CUERPO DEL PANEL */
+.panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* FILAS DEL FORMULARIO */
+.form-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+/* COLUMNAS DEL FORMULARIO */
+.form-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/* INPUTS Y SELECT */
+.form-col input,
+.form-col select {
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.form-col input:focus,
+.form-col select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+/* CHECKBOX PEQUEÑO */
+.form-col-check {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.form-col-check label {
+    font-size: 12px;
+    text-align: center;
+    margin-bottom: 3px;
+}
+
+.form-col-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    align-self: center;
+}
+
+/* BOTÓN */
+.btn-primary {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}

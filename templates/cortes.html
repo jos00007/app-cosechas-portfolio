@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Producción Mango{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         CORTES POR RANCHOS
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Cortes de huerta {{ huerta }} - {{ year }}</div>
+
+        <a href="{{ url_for('nuevo_corte') }}" class="btn-add">➕ Nuevo corte</a>
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Rejas campo</th>
+                    <th>Rendimiento</th>
+                    <th>Rejas</th>
+                    <th>Peso (kg)</th>
+                    <th>Disponible</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in cortes %}
+                <tr>
+                    <td>{{ row.Fecha.strftime('%d/%m/%Y') if row.Fecha else '' }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas_campo) if row.Rejas_campo else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rendimiento) if row.Rendimiento else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Disponible) if row.Disponible else 0 }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_dia', fecha=row.Fecha.strftime('%Y-%m-%d')) }}" class="btn-edit">✏️</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                {% for row in cortes_total %}
+                <tr>
+                    <th>TOTAL</th>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas_campo) if row.Rejas_campo else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rendimiento) if row.Rendimiento else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Disponible) if row.Disponible else 0 }}</td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Editar huerta{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Editar huerta</h2>
+            <button type="button" class="btn-primary" id="actualizarHuerta">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Huertas" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de huerta</label>
+                    <input type="text" id="cNombre" name="cNombre" placeholder="Escribe el nombre" 
+                        value="{{ huerta.cHuerta }}" maxlength="100" pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+"
+                        title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cHuerta = document.getElementById("cNombre");
+
+cHuerta.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cHuerta.value = cHuerta.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+const HUERTA_ID = {{ huerta.nId | int }};
+
+document.getElementById("actualizarHuerta").addEventListener("click", async () => {
+
+    const cNombre = document.getElementById("cNombre").value.trim();
+
+    if (!cNombre) {
+        alert("Debes ingresar el nombre de la huerta");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/huerta/editar/${HUERTA_ID}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Huerta actualizada correctamente");
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

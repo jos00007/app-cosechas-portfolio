@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Rastreo{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         RASTREO DE CORTES
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Rastreo de cortes</div>
+
+        <div class="filter">
+            <label>Huerta</label>
+            <select id="cHuerta" class="w100" name="cHuerta">
+                <option value="" disabled>Seleccione una huerta</option>
+                {% for h in huertas %}
+                    <option value="{{ h.nId }}">
+                        {{ h.cHuerta }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="il" style="width:15%">
+            <label>Fecha corte</label>
+            <input type="date" id="fechacorte">
+        </div>
+
+
+        <div class="form-col">
+            <button class="btn-primary" id="btnBuscar">
+                Rastrear corte
+            </button>
+        </div>
+
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Clasificacion</th>
+                    <th>Rejas de campo</th>
+                    <th>Rejas de salida</th>
+                    <th>Rejas de rezaga</th>
+                    <th>Recibo</th>
+                    <th>Lote/Folio</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Tipo cliente</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rastreo %}
+                <tr>
+                    <td>{{ row.clasificacion }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.kilos_campo) if row.kilos_campo else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.kilos_salida) if row.kilos_salida else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rezaga) if row.Rezaga else 0 }}</td>
+                    <td>{{ row.cRecibo if row.cRecibo else '' }}</td>
+                    <td>{{ row.cLote if row.cLote else '' }}</td>
+                    <td>{{ row.dFecha.strftime('%d/%m/%Y') if row.dFecha else '' }}</td>
+                    <td>{{ row.cNombre if row.cNombre else '' }}</td>
+                    <td>{{ row.tipo if row.tipo else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td><strong>Totales</strong></td>
+                    <td class="num"><strong>{{ "{:,.2f}".format(rastreo_total.CAMPO or 0) }}</strong></td>
+                    <td class="num"><strong>{{ "{:,.2f}".format(rastreo_total.SALIDA or 0) }}</strong></td>
+                    <td colspan="5"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById("btnBuscar").addEventListener("click", function() {
+    const huerta = document.getElementById("cHuerta").value;
+    const fecha = document.getElementById("fechacorte").value;
+
+    window.location.href = `/rastreo?huerta_id=${huerta}&fecha=${fecha}`;
+});
+</script>
+{% endblock %}

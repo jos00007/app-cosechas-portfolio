@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Nueva huerta{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Nueva huerta</h2>
+            <button type="button" class="btn-primary" id="guardarHuerta">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Huertas" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de huerta</label>
+                    <input type="text" id="cNombre" placeholder="Escribe el nombre" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cNombre = document.getElementById("cNombre");
+    
+cNombre.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cNombre.value = cNombre.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+document.getElementById("guardarHuerta").addEventListener("click", async () => {
+    // Capturamos los valores del formulario
+    const cNombre = document.getElementById("cNombre").value.trim();
+
+    // Validación rápida
+    if (!cNombre) {
+        alert("Debes ingresar el nombre de la huerta");
+        return;
+    }
+
+    try {
+        // Enviamos los datos vía POST
+        const response = await fetch("/huerta/nuevo", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Huerta guardada correctamente");
+            // Limpiamos el formulario si quieres
+            document.getElementById("Huertas").reset();
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Editar cliente{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Editar cliente</h2>
+            <button type="button" class="btn-primary" id="actualizarCliente">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Clientes" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de cliente</label>
+                    <input type="text" id="cNombre" name="cNombre" placeholder="Escribe el nombre" 
+                        value="{{ cliente.cNombre }}" maxlength="100" pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+"
+                        title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Clase</label>
+                    <select id="cTipo" name="cTipo">
+                        <option value="Clientes"
+                        {% if cliente.cTipo == 'Clientes' %}selected{% endif %}>
+                        Clientes
+                        </option>
+                        <option value="Empacadoras"
+                        {% if cliente.cTipo == 'Empacadoras' %}selected{% endif %}>
+                        Empacadoras
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-col form-col-check">
+                    <label>Dólar</label>
+                    <input type="checkbox" id="lDolar" name="lDolar"
+                    {% if cliente.lDolar == '1' %}checked{% endif %}>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cCliente = document.getElementById("cNombre");
+
+cCliente.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cCliente.value = cCliente.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+const CLIENTE_ID = {{ cliente.nid | int }};
+
+document.getElementById("actualizarCliente").addEventListener("click", async () => {
+
+    const cNombre = document.getElementById("cNombre").value.trim();
+    const cTipo   = document.getElementById("cTipo").value;
+    const lDolar  = document.getElementById("lDolar").checked ? '1' : '0';
+
+    if (!cNombre) {
+        alert("Debes ingresar el nombre del cliente");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/cliente/editar/${CLIENTE_ID}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+                cTipo: cTipo,
+                lDolar: lDolar
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Cliente actualizado correctamente");
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

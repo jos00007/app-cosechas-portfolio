@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+
+{% if cuadrillas %}
+    <h3>Detalle por Cuadrilla: {{ cuadrillas }}</h3>
+{% elif campo %}
+    <h3>Detalle por Campo: {{ campo }}</h3>
+{% else %}
+    <h3>Detalle por Huerta: {{ huerta }}</h3>
+{% endif %}
+
+<div id="chartPieHuerta" style="width:100%; height:450px;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+<script>
+const huerta = "{{ huerta }}";
+const cuadrillas = "{{ cuadrillas }}";
+const campo = "{{ campo }}";
+
+async function cargarPieHuerta() {
+
+    let res;
+
+    if (cuadrillas && cuadrillas !== "" && cuadrillas !== "None") {
+        console.log("Cargando datos por cuadrilla:", cuadrillas);
+        res = await fetch(`/api/reportes/rejas-cuadrilla-pie?cuadrilla=${encodeURIComponent(cuadrillas)}`);
+    } 
+    
+    else if (campo && campo !== "" && campo !== "None") {
+        console.log("Cargando datos por campo:", campo);
+        res = await fetch(`/api/reportes/rejas-campo-pie?campo=${encodeURIComponent(campo)}`);
+    } 
+    
+    else {
+        console.log("Cargando datos por huerta:", huerta);
+        res = await fetch(`/api/reportes/kilos-huerta-pie?huerta=${encodeURIComponent(huerta)}`);
+    }
+
+    const data = await res.json();
+
+    const chart = echarts.init(document.getElementById("chartPieHuerta"));
+
+    if (campo && campo !== "" && campo !== "None") {
+        chart.setOption({
+        tooltip: {
+            trigger: 'item',
+            formatter: function (params) {
+                return `
+                    <strong>${params.name}</strong><br>
+                    ${params.value.toLocaleString()} rejas<br>
+                    ${params.percent}%
+                `;
+            }
+        },
+        legend: {
+            top: 'bottom'
+        },
+        series: [{
+            name: 'Distribución',
+            type: 'pie',
+            radius: '65%',
+            data: [
+                { value: data.campo, name: 'Campo' },
+                { value: data.basura, name: 'Basura' },
+                { value: data.rendimiento, name: 'Rendimiento' }
+            ],
+            color: [
+                '#2E86C1',
+                '#E74C3C',
+                '#F1C40F',
+            ]
+        }]
+    });}
+
+    else {
+        chart.setOption({
+        tooltip: {
+            trigger: 'item',
+            formatter: function (params) {
+                return `
+                    <strong>${params.name}</strong><br>
+                    ${params.value.toLocaleString()} kg<br>
+                    ${params.percent}%
+                `;
+            }
+        },
+        legend: {
+            top: 'bottom'
+        },
+        series: [{
+            name: 'Distribución',
+            type: 'pie',
+            radius: '65%',
+            data: [
+                { value: data.primera, name: 'Primera' },
+                { value: data.segunda, name: 'Segunda' },
+                { value: data.tercera, name: 'Tercera' },
+                { value: data.deforme, name: 'Deforme' },
+                { value: data.maduro,  name: 'Maduro' }
+            ],
+            color: [
+                '#2E86C1',
+                '#28B463',
+                '#F1C40F',
+                '#E74C3C',
+                '#8E44AD'
+            ]
+        }]
+    });
+    }
+
+}
+
+document.addEventListener("DOMContentLoaded", cargarPieHuerta);
+</script>
+
+
+{% endblock %}

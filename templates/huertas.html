@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Huertas{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         VENTAS POR FACTURAS
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Huertas</div>
+
+        <a href="{{ url_for('nueva_huerta') }}" class="btn-add">➕ Nueva huerta</a>
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Huerta</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in huertas %}
+                <tr>
+                    <td>{{ row.cHuerta }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_huerta', id=row.nId) }}" class="btn-edit">✏️</a>
+                            <a href="{{ url_for('borrar_huerta', id=row.nId) }}"
+                            class="btn-delete"
+                            onclick="return confirm('¿Deseas eliminar esta huerta?');">
+                            🗑
+                            </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

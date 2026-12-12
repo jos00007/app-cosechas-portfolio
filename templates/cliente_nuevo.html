@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Nuevo cliente{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Nuevo cliente</h2>
+            <button type="button" class="btn-primary" id="guardarCliente">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Clientes" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de cliente</label>
+                    <input type="text" id="cNombre" placeholder="Escribe el nombre" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Clase</label>
+                    <select id="cTipo">
+                        <option value="Clientes">Clientes</option>
+                        <option value="Empacadoras">Empacadoras</option>
+                    </select>
+                </div>
+
+                <div class="form-col form-col-check">
+                    <label>Dólar</label>
+                    <input type="checkbox" id="lDolar" name="lDolar">
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cCliente = document.getElementById("cNombre");
+
+cCliente.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cCliente.value = cCliente.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+document.getElementById("guardarCliente").addEventListener("click", async () => {
+    // Capturamos los valores del formulario
+    const cNombre = document.getElementById("cNombre").value.trim();
+    const cTipo = document.getElementById("cTipo").value;
+    const lDolar = document.getElementById("lDolar").checked ? 1 : 0;
+
+    // Validación rápida
+    if (!cNombre) {
+        alert("Debes ingresar el nombre del cliente");
+        return;
+    }
+
+    try {
+        // Enviamos los datos vía POST
+        const response = await fetch("/cliente/nuevo", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+                cTipo: cTipo,
+                lDolar: lDolar
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Cliente guardado correctamente");
+            // Limpiamos el formulario si quieres
+            document.getElementById("Clientes").reset();
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

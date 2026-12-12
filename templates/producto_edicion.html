@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Editar producto{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Editar producto</h2>
+            <button type="button" class="btn-primary" id="ActualizarProducto">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Productos" class="panel-body">
+            <div class="form-row">
+                <div class="form-col" style="flex: 1;">
+                    <label>Nombre de producto</label>
+                    <input type="text" id="cProducto" name="cProducto" value=" {{ producto.cDescripcion }}"
+                        maxlength="100" pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 2;">
+                    <label>Tipo</label>
+                    <select id="cTipo">
+                        <option value="Mango" {{ 'selected' if producto.cTipo_Producto == 'Mango' else '' }}>Mango</option>
+                        <option value="Rambutan" {{ 'selected' if producto.cTipo_Producto == 'Rambutan' else '' }}>Rambutan</option>
+                    </select>
+                </div>
+
+                <div class="form-col" style="flex: 3;">
+                    <label>Tipo campo</label>
+                    <select id="cCampo">
+                        <option value="PRIMERA" {{ 'selected' if producto.cCampo == 'PRIMERA' else '' }}>PRIMERA</option>
+                        <option value="SEGUNDA" {{ 'selected' if producto.cCampo == 'SEGUNDA' else '' }}>SEGUNDA</option>
+                        <option value="TERCERA" {{ 'selected' if producto.cCampo == 'TERCERA' else '' }}>TERCERA</option>
+                        <option value="MADURO" {{ 'selected' if producto.cCampo == 'MADURO' else '' }}>MADURO</option>
+                        <option value="LACRADO" {{ 'selected' if producto.cCampo == 'LACRADO' else '' }}>LACRADO</option>
+                        <option value="MERMA" {{ 'selected' if producto.cCampo == 'MERMA' else '' }}>MERMA</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Cliente</label>
+                    <select id="cCliente" name="cCliente" class="w100" required>
+                        {% for c in clientes %}
+                            <option value="{{ c.nId }}" data-tipo="{{ c.cTipo }}"
+                            {{ 'selected' if c.nId == producto.nClienteId else '' }}
+                            >{{ c.cNombre }}</option>
+                        {% endfor %}
+                    </select>                
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Peso por Reja</label>
+                    <input type="number" id="peso" value="{{ producto.nPeso_Reja }}" min="0">
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Clasificacion</label>
+                    <select id="cClasificacion" name="cClasificacion" disabled></select>
+                </div>
+                
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+const selectCliente = document.getElementById("cCliente");
+const selectClasif  = document.getElementById("cClasificacion");
+
+function actualizarClasificacion() {
+    const optCliente = selectCliente.options[selectCliente.selectedIndex];
+    const tipo = optCliente.dataset.tipo;
+
+    if (tipo) {
+        selectClasif.innerHTML = `<option value="${tipo}">${tipo}</option>`;
+    }
+}
+
+selectCliente.addEventListener("change", actualizarClasificacion);
+window.addEventListener("load", actualizarClasificacion);
+</script>
+
+<script>
+const cProducto = document.getElementById("cProducto");
+
+cProducto.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cProducto.value = cProducto.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+const PRODUCTO_ID = {{ producto.nId | int }};
+
+document.getElementById("ActualizarProducto").addEventListener("click", async () => {
+
+    const cProducto = document.getElementById("cProducto").value.trim();
+    const cCliente = document.getElementById("cCliente").value;
+    const peso = document.getElementById("peso").value;
+    const cTipo = document.getElementById("cTipo").value;
+    const cCampo = document.getElementById("cCampo").value;
+    const cClasificacion = document.getElementById("cClasificacion").value;
+
+    if (!cProducto) {
+        alert("Debes ingresar el nombre del producto");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/productos/editar/${PRODUCTO_ID}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cProducto: cProducto,
+                cCliente: cCliente,
+                peso: peso,
+                cTipo: cTipo,
+                cCampo: cCampo,
+                cClasificacion: cClasificacion,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Producto actualizado correctamente");
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

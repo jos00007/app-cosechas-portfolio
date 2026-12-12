@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Nuevo producto{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Nuevo producto</h2>
+            <button type="button" class="btn-primary" id="guardarProducto">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Productos" class="panel-body">
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de producto</label>
+                    <input type="text" id="cNombre" placeholder="Escribe el nombre" maxlength="100"
+                        pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+" title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Tipo</label>
+                    <select id="cTipo">
+                        <option value="Mango">Mango</option>
+                        <option value="Rambutan">Rambutan</option>
+                    </select>
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Tipo campo</label>
+                    <select id="cCampo">
+                        <option value="PRIMERA">PRIMERA</option>
+                        <option value="SEGUNDA">SEGUNDA</option>
+                        <option value="TERCERA">TERCERA</option>
+                        <option value="MADURO">MADURO</option>
+                        <option value="LACRADO">LACRADO</option>
+                        <option value="MERMA">MERMA</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Cliente</label>
+                    <select id="cCliente" name="cCliente" class="w100" required>
+                        <option value="">-- Selecciona un cliente --</option>
+                        {% for c in clientes %}
+                            <option value="{{ c.nId }}" data-tipo="{{ c.cTipo }}">
+                                {{ c.cNombre }}</option>
+                        {% endfor %}
+                    </select>                
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Peso por Reja</label>
+                    <input type="number" id="peso" min="0">
+                </div>
+
+                <div class="form-col" style="flex: 1;">
+                    <label>Clasificacion</label>
+                    <select id="cClasificacion" name="cClasificacion" disabled></select>
+                </div>
+                
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+const selectCliente = document.getElementById("cCliente");
+const selectClasif  = document.getElementById("cClasificacion");
+
+function actualizarClasificacion() {
+    const optCliente = selectCliente.options[selectCliente.selectedIndex];
+    const tipo = optCliente.dataset.tipo;
+
+    if (tipo) {
+        selectClasif.innerHTML = `<option value="${tipo}">${tipo}</option>`;
+    }
+}
+
+selectCliente.addEventListener("change", actualizarClasificacion);
+window.addEventListener("load", actualizarClasificacion);
+</script>
+
+<script>
+const cNombre = document.getElementById("cNombre");
+
+cNombre.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cNombre.value = cNombre.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+document.getElementById("guardarProducto").addEventListener("click", async () => {
+    // Capturamos los valores del formulario
+    const cNombre = document.getElementById("cNombre").value.trim();
+    const cCliente = document.getElementById("cCliente").value;
+    const peso = document.getElementById("peso").value;
+    const cTipo = document.getElementById("cTipo").value;
+    const cCampo = document.getElementById("cCampo").value;
+    const cClasificacion = document.getElementById("cClasificacion").value;
+
+    // Validación rápida
+    if (!cNombre) {
+        alert("Debes ingresar el nombre del producto");
+        return;
+    }
+
+    if (!peso) {
+        alert("Debes ingresar el peso por reja");
+        return;
+    }
+
+    try {
+        const response = await fetch("/productos/nuevo", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cNombre: cNombre,
+                cCliente: cCliente,
+                peso: peso,
+                cTipo: cTipo,
+                cCampo: cCampo,
+                cClasificacion: cClasificacion,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Producto guardado correctamente");
+            // Limpiamos el formulario si quieres
+            document.getElementById("Productos").reset();
+            selectCliente.selectedIndex = 0;
+            actualizarClasificacion();
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

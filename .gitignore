@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Bases de datos y respaldos
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+
+# Certificados y claves privadas
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Reportes empresariales
+*.xlsx
+*.xls
+*.csv
+
+# Registros
+*.log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini

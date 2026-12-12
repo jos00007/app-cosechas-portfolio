@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         LISTA DE PRODUCTOS
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Productos</div>
+
+        <a href="{{ url_for('nuevo_productos') }}" class="btn-add">➕ Nuevo producto</a>
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Descripcion</th>
+                    <th>Tipo</th>
+                    <th>Clasificacion</th>
+                    <th>Peso por reja</th>
+                    <th>Cliente</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in productos %}
+                <tr>
+                    <td>{{ row.cDescripcion }}</td>
+                    <td>{{ row.cTipo_Producto }}</td>
+                    <td>{{ row.cClasificacion }}</td>
+                    <td>{{ row.nPeso_Reja }}</td>
+                    <td>{{ row.cNombre }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_productos', id=row.nId) }}" class="btn-edit">✏️</a>
+                            <a href="{{ url_for('borrar_producto', id=row.nId) }}"
+                            class="btn-delete"
+                            onclick="return confirm('¿Deseas eliminar este producto?');">
+                            🗑
+                            </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

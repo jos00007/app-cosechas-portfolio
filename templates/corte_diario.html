@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Producción Mango{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         CORTES POR RANCHOS Y DIA
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Cortes del {{ dia_corte }} de {{ huerta }}</div>
+
+        <a href="{{ url_for('nuevo_corte') }}" class="btn-add">➕ Nuevo corte</a>
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cuadrilla</th>
+                    <th>Fecha</th>
+                    <th>Rejas campo</th>
+                    <th>Rendimiento</th>
+                    <th>Rejas</th>
+                    <th>Peso (kg)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in cortes %}
+                <tr>
+                    <td>{{ row.Cuadrilla }}</td>
+                    <td>{{ row.Fecha.strftime('%d/%m/%Y') if row.Fecha else '' }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas_campo) if row.Rejas_campo else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rendimiento) if row.Rendimiento else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_corte', id=row.nId, fecha=fecha_raw) }}" class="btn-edit">✏️</a>
+                        {% if row.ventas_count > 0 %}
+                            <span class="lock"
+                                title="{{ row.ventas_detalle }}">
+                                🔒
+                            </span>
+                        {% else %}
+                            <a href="{{ url_for('borrar_corte', id=row.nId, fecha=fecha_raw) }}"
+                            class="btn-delete"
+                            onclick="return confirm('¿Deseas eliminar este corte?');">
+                            🗑
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                {% for row in cortes_total %}
+                <tr>
+                    <th>TOTAL</th>
+                    <td></td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas_campo) if row.Rejas_campo else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rendimiento) if row.Rendimiento else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                    <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <script>
+      {% for category, message in messages %}
+        alert("{{ message }}");
+      {% endfor %}
+    </script>
+  {% endif %}
+{% endwith %}
+{% endblock %}
+

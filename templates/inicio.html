@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Producción Mango{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         CORTES POR HUERTA
+    ========================== -->
+    <div class="fw">
+    <div class="dashbox w40p fl">
+        <div class="title">Cortes por Huerta {{ year }}</div>
+        <div class="frame grid">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Huerta</th>
+                        <th>Cortes</th>
+                        <th>Rejas</th>
+                        <th>Peso (kg)</th>
+                        <th>Disponible (kg)</th>
+                        <th>Basura (kg)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in cortes %}
+                    <tr>
+                        <td>{{ row.HUERTA }}</td>
+                        <td class="num">{{ "{:,.0f}".format(row.CORTES) if row.CORTES else 0 }}</td>
+                        <td class="num">{{ "{:,.0f}".format(row.REJAS) if row.REJAS else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.PESO) if row.PESO else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.DISPONIBLE) if row.DISPONIBLE else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.BASURA) if row.BASURA else 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    {% for row in cortes_total %}
+                    <tr>
+                        <th>TOTAL</th>
+                        <td class="num">{{ "{:,.0f}".format(row.CORTES) if row.CORTES else 0 }}</td>
+                        <td class="num">{{ "{:,.0f}".format(row.REJAS) if row.REJAS else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.PESO) if row.PESO else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.DISPONIBLE) if row.DISPONIBLE else 0 }}</td>
+                        <td class="num">{{ "{:,.2f}".format(row.BASURA) if row.BASURA else 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- =========================
+         VENTAS POR HUERTA
+    ========================== -->
+        <div class="dashbox w60p fr">
+            <div class="title">Ventas por Huerta {{ year }}</div>
+            <div class="frame grid">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Huerta</th>
+                            <th>Cosechado (kg)</th>
+                            <th>Merma (kg)</th>
+                            <th>Vendido (kg)</th>
+                            <th>Importe (MXN)</th>
+                            <th>Importe (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in ventas %}
+                        <tr>
+                            <td>{{ row.Huerta }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0}}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Merma) if row.Merma else 0 }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Venta) if row.Venta else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.Importe_MXN) if row.Importe_MXN else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.Importe_USD) if row.Importe_USD else 0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        {% for row in ventas_total %}
+                        <tr>
+                            <td>TOTAL</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Merma) if row.Merma else 0 }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Venta) if row.Venta else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.Importe_MXN) if row.Importe_MXN else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.Importe_USD) if row.Importe_USD else 0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="cb"></div>
+
+        <!-- =========================
+            VENTAS POR CLIENTE
+        ========================== -->
+
+        <div class="dashbox fw">
+            <div class="title">Ventas por Cliente {{ year }}</div>
+            <div class="frame grid">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Rejas</th>
+                            <th>Peso (kg)</th>
+                            <th>Importe (MXN)</th>
+                            <th>Importe (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in cliente %}
+                        <tr>
+                            <td>{{ row.Cliente }}</td>
+                            <td class="num">{{ "{:,.0f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.MXN) if row.MXN else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.USD) if row.USD else 0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        {% for row in cliente_total %}
+                        <tr>
+                            <td>TOTAL</td>
+                            <td class="num">{{ "{:,.0f}".format(row.Rejas) if row.Rejas else 0 }}</td>
+                            <td class="num">{{ "{:,.2f}".format(row.Peso) if row.Peso else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.MXN) if row.MXN else 0 }}</td>
+                            <td class="num">${{ "{:,.2f}".format(row.USD) if row.USD else 0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

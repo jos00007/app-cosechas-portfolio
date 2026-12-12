@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Facturación{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Facturación</h2>
+            <button type="button" class="btn-primary" id="Facturacion">
+                💾 Guardar
+            </button>
+        </div>
+
+        <h2>{{ factura.Cliente }}</h2>
+
+        <!-- FORMULARIO -->
+        <form id="Facturas" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 1;">
+                    <label>Lote</label>
+                    <input type="text" id="Lote" name="Lote" 
+                        value="{{ factura.Lote }}" disabled>
+                </div>
+                <div class="form-col" style="flex: 1;">
+                    <label>Recibo</label>
+                    <input type="text" id="Recibo" name="Recibo" 
+                        value="{{ factura.Recibo }}" disabled>
+                </div>
+                <div class="form-col" style="flex: 1;">
+                    <label id="labelImporte">Importe {{ importe_moneda }}</label>
+                    <input type="text" id="Importe"
+                        value="{{ importe_valor }}" disabled>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col form-col-check">
+                    <label>Pagado</label>
+                    <input type="checkbox" id="lPagado" name="lPagado"
+                    {{ 'checked' if factura.Pagado == 'Y' }}>
+                </div>
+
+                <div class="form-col form-col-check">
+                    <label>Facturado</label>
+                    <input type="checkbox" id="lFacturado" name="lFacturado"
+                    {{ 'checked' if factura.Facturado == 'Y' }}>
+                </div>
+                
+                <div class="form-col" style="flex: 1;">
+                    <label>Forma de pago</label>
+                    <select id="Forma_pago" name="Forma_pago" class="w100">
+                        <option value="TRANSFERENCIA" {{ 'selected' if factura.Forma_pago == 'TRANSFERENCIA' else '' }}>Transferencia</option>
+                        <option value="EFECTIVO" {{ 'selected' if factura.Forma_pago == 'EFECTIVO' else '' }}>Efectivo</option>
+                        <option value="CHEQUE" {{ 'selected' if factura.Forma_pago == 'CHEQUE' else '' }}>Cheque</option>
+                    </select>
+                </div>
+
+                <div class="form-col" style="flex: 2;">
+                    <label>UUID</label>
+                    <input type="text" id="cUUID" name="cUUID" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" 
+                        value="{{ factura.cUUID_Factura or '' }}" maxlength="36" autocomplete="off"
+                        spellcheck="false">
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* ===========================
+   FORMATO DE MONEDA
+=========================== */
+const formatoNumero = new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+const importe = {{ importe_valor }};
+document.getElementById("Importe").value =
+    '$' + formatoNumero.format(importe);
+</script>
+
+<script>
+const cUUID = document.getElementById("cUUID");
+
+cUUID.addEventListener("input", () => {
+    // 1. Quitar todo lo que no sea hexadecimal
+    let value = cUUID.value
+        .toUpperCase()
+        .replace(/[^0-9A-F]/g, "");
+
+    // 2. Limitar a 32 caracteres reales
+    value = value.substring(0, 32);
+
+    // 3. Insertar guiones 8-4-4-4-12
+    let formatted = value;
+
+    if (value.length > 8)
+        formatted = value.substring(0, 8) + "-" + value.substring(8);
+    if (value.length > 12)
+        formatted = formatted.substring(0, 13) + "-" + formatted.substring(13);
+    if (value.length > 16)
+        formatted = formatted.substring(0, 18) + "-" + formatted.substring(18);
+    if (value.length > 20)
+        formatted = formatted.substring(0, 23) + "-" + formatted.substring(23);
+
+    cUUID.value = formatted;
+});
+</script>
+
+<script>
+const VENTA_ID = {{ venta_id }};
+
+function uuidValido(uuid) {
+    return /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(uuid);
+}
+
+document.getElementById("Facturacion").addEventListener("click", async () => {
+
+    const form = document.getElementById("Facturas");
+    const data = new FormData(form);
+    const uuid = (data.get("cUUID") || "").toUpperCase();
+
+    // 🔒 Validación final
+    if (uuid && !uuidValido(uuid)) {
+        alert("UUID inválido. Debe tener el formato xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx con 32 caracteres");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/facturacion/${VENTA_ID}`, {
+            method: "POST",
+            body: data
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Facturación actualizada correctamente");
+            window.location.href = "/ventas";;
+        } else {
+            alert(result.error);
+        }
+
+    } catch (err) {
+        alert("Error al guardar");
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}Nuevo corte{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="form">
+
+        <!-- ============================
+             TÍTULO DE LA PÁGINA
+        ============================= -->
+        <h2 class="mb10">Nuevo corte</h2>
+
+        <!-- =====================================
+             BOTÓN SUPERIOR — GUARDAR TODO EL CORTE
+        ====================================== -->
+        <div class="fw mb20" style="text-align:right;">
+            <button type="button" class="btn-primary" id="guardarCorte">
+                💾 Guardar corte completo
+            </button>
+        </div>
+
+        <!-- ============================
+             CABECERA DEL CORTE
+        ============================= -->
+        <form id="dCorte" class="mb20">
+            <!-- FILA 1: HUERTA + PRODUCTO --> 
+            <div class="cut-row">
+                <div class="il" style="width:30%">
+                    <label>Huerta</label>
+                    <select id="cHuerta" class="w100">
+                        {% for h in huertas %}
+                            <option value="{{ h.nId }}"
+                                {% if h.cHuerta == huerta %}selected{% endif %}>
+                                {{ h.cHuerta }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="il" style="width:30%">
+                    <label>Producto</label>
+                    <select id="productoAdd" class="w100">
+                        <option value="Mango" {{ 'selected' if producto == 'mango' else '' }}>Mango</option>
+                        <option value="Rambutan" {{ 'selected' if producto == 'rambutan' else '' }}>Rambután</option>
+                    </select>
+                </div>
+                <div class="il" style="width:30%">
+                    <label>Cuadrilla</label>
+                    <select id="cCuadril" class="w100">
+                        {% for h in cuadrillas %}
+                            <option value="{{ h.nId }}"
+                                {% if h.cCuadrilla == cuadrilla %}selected{% endif %}>
+                                {{ h.cCuadrilla }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- FILA 2: FECHA -->
+            <div class="cut-row">
+                <div class="il" style="width:48%">
+                    <label>Fecha de corte</label>
+                    <input type="date" id="fecha" value="{{ today }}" class="w100">
+                </div>
+            </div>
+
+            <!-- FILA 3: CAMPO / RENDIMIENTO / TOTAL -->
+            <div class="cut-row">
+                <div class="il">
+                    <label>Peso por Reja</label>
+                    <input type="number" id="peso" value="28">
+                </div>
+
+                <div class="il">
+                    <label>Rejas de campo</label>
+                    <input type="number" id="campo">
+                </div>
+
+                <div class="il">
+                    <label>Rendimiento</label>
+                    <input type="number" id="rendimiento">
+                </div>
+
+                <div class="il">
+                    <label>Rejas totales</label>
+                    <input type="text" id="rejastotales" value="0" disabled>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ============================
+             DETALLE DEL CORTE
+        ============================= -->
+        <form id="pCorte" class="mb20">
+
+            <div class="cut-row">
+                <div class="il">
+                    <label>Categoría</label>
+                    <select id="categoriaAdd">
+                        <option value="Primera">Primera</option>
+                        <option value="Segunda">Segunda</option>
+                        <option value="Tercera">Tercera</option>
+                        <option value="Maduro">Maduro</option>
+                        <option value="Lacrado">Lacrado</option>
+                        <option value="Merma">Merma</option>
+                    </select>
+                </div>
+
+                <div class="il">
+                    <label>Rejas</label>
+                    <input type="number" id="edRejas">
+                </div>
+
+                <div class="il">
+                    <label>Peso total</label>
+                    <input type="number" id="edPeso" disabled>
+                </div>
+
+                <div class="il">
+                    <label>&nbsp;</label>
+                    <button type="button" id="btnGuardar">➕ Agregar</button>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ============================
+             TABLA DE PARTIDAS
+        ============================= -->
+        <div class="gridForm">
+            <div class="grid">
+                <table id="tablaPartidas">
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Rejas</th>
+                            <th>Peso</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <!-- aquí se insertarán las filas dinámicas -->
+
+                        <tr class="totales">
+                            <td align="center">TOTALES</td>
+                            <td align="right" id="totRejas">0</td>
+                            <td align="right" id="totPeso">0</td>
+                            <td></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            <div class="cut-row">
+                <div class="il" style="width:48%">
+                    <label>Observaciones</label>
+                    <input type="text" id="observaciones" class="w100">
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+/* ===========================
+   REJAS TOTALES = campo + rendimiento
+=========================== */
+const campo = document.getElementById("campo");
+const rendimiento = document.getElementById("rendimiento");
+const total = document.getElementById("rejastotales");
+
+function recalcularRejas() {
+    const c = parseFloat(campo.value) || 0;
+    const r = parseFloat(rendimiento.value) || 0;
+    total.value = (c + r).toFixed(2);
+}
+
+campo.addEventListener("input", recalcularRejas);
+rendimiento.addEventListener("input", recalcularRejas);
+</script>
+
+<script>
+/* ===========================
+   FORMATO DE NÚMERO
+=========================== */
+const formatoNumero = new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+/* ===========================
+   PESO TOTAL = rejas × peso_por_reja
+=========================== */
+const rejas = document.getElementById("edRejas");
+const pesoUnitario = document.getElementById("peso");
+const pesoTotal = document.getElementById("edPeso");
+
+function recalcularPeso() {
+    const r = Number(rejas.value) || 0;
+    const p = Number(pesoUnitario.value) || 0;
+
+    const total = r * p;
+
+    // GUARDAR NÚMERO PURO
+    pesoTotal.value = total.toFixed(2);
+}
+
+rejas.addEventListener("input", recalcularPeso);
+pesoUnitario.addEventListener("input", recalcularPeso);
+
+let partidas = [];
+
+const categoria = document.getElementById("categoriaAdd");
+const peso = document.getElementById("edPeso");
+const btn = document.getElementById("btnGuardar");
+const tbody = document.querySelector("#tablaPartidas tbody");
+
+function renderTabla() {
+    // Borrar filas excepto totales
+    tbody.querySelectorAll(".fila").forEach(f => f.remove());
+
+    let totRejas = 0;
+    let totPeso = 0;
+
+    partidas.forEach((p, index) => {
+        if (p.categoria !== "Merma") {
+            totRejas += p.rejas;
+            totPeso += p.peso;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "fila";
+
+        tr.innerHTML = `
+            <td>${p.categoria}</td>
+            <td align="right">${formatoNumero.format(p.rejas)}</td>
+            <td align="right">${formatoNumero.format(p.peso)}</td>
+            <td align="center">
+                <button type="button" onclick="eliminar(${index})">🗑</button>
+            </td>
+        `;
+
+        tbody.insertBefore(tr, tbody.querySelector(".totales"));
+    });
+
+    document.getElementById("totRejas").textContent = formatoNumero.format(totRejas);
+    document.getElementById("totPeso").textContent = formatoNumero.format(totPeso);
+}
+
+function eliminar(i) {
+    partidas.splice(i, 1);
+    renderTabla();
+}
+
+btn.addEventListener("click", function () {
+    const cat = categoria.value;
+    const r = parseFloat(rejas.value) || 0;
+    const p = parseFloat(peso.value) || 0;
+
+    if (r <= 0 || p <= 0) {
+        alert("Rejas y peso deben ser mayores que cero");
+        return;
+    }
+
+        // 🔒 VALIDACIÓN: no permitir categoría duplicada
+    const existe = partidas.some(x => x.categoria === cat);
+    if (existe) {
+        alert("La categoría '" + cat + "' ya fue agregada");
+        return;
+    }
+    
+    partidas.push({
+        categoria: cat,
+        rejas: r,
+        peso: p
+    });
+
+    renderTabla();
+
+    // Limpiar campos para siguiente captura
+    rejas.value = "";
+    peso.value = "";
+});
+
+/* ===========================
+   GUARDAR CORTE COMPLETO*/
+document.getElementById("guardarCorte").addEventListener("click", function () {
+
+    if (partidas.length === 0) {
+        alert("Debe agregar al menos una partida");
+        return;
+    }
+
+    // Inicializar contadores por categoría
+    const resumen = {
+        Primera: 0,
+        Segunda: 0,
+        Tercera: 0,
+        Lacrado: 0,
+        Maduro: 0,
+        Merma: 0
+    };
+
+    partidas.forEach(p => {
+        if (resumen[p.categoria] !== undefined) {
+            resumen[p.categoria] += p.rejas;
+        }
+    });
+
+    const payload = {
+        fecha: document.getElementById("fecha").value,
+        producto: document.getElementById("productoAdd").value,
+        huerta: document.getElementById("cHuerta").value,
+        cuadrilla: document.getElementById("cCuadril").value,
+        rendimiento: document.getElementById("rendimiento").value,
+        peso_reja: document.getElementById("peso").value,
+        observaciones: document.getElementById("observaciones").value,
+
+        primera: resumen.Primera,
+        segunda: resumen.Segunda,
+        tercera: resumen.Tercera,
+        lacrado: resumen.Lacrado,
+        maduro: resumen.Maduro,
+        merma: resumen.Merma
+    };
+
+    fetch("{{ url_for('nuevo_corte') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(resp => {
+        if (resp.ok) {
+            window.location.href = "{{ url_for('cortes') }}";
+        } else {
+            alert(resp.error);
+        }
+    });
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+{% block title %}Edicion de merma{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="form">
+
+        <!-- ============================
+             TÍTULO DE LA PÁGINA
+        ============================= -->
+        <h2 class="mb10">Editar merma</h2>
+
+        <!-- =====================================
+             BOTÓN SUPERIOR — GUARDAR TODA LA MERMA
+        ====================================== -->
+        <div class="fw mb20" style="text-align:right;">
+            <button type="button" class="btn-primary" id="guardarCambios">
+                💾 Guardar cambios
+            </button>
+        </div>
+
+        <!-- ============================
+             CABECERA DE LA MERMA
+        ============================= -->
+        <form id="dMerma" class="mb20">
+            <!-- FILA 1: INFORMACION DE LA MERMA --> 
+            <div class="cut-row">
+                <div class="il" style="width:48%">
+                    <label>Fecha de merma</label>
+                    <input type="date" id="fecha_merma" value="{{ today }}" class="w100" style="width: 200px;">
+                </div>
+
+                <div class="il" style="width:30%">
+                    <label>Producto</label>
+                    <select id="productoAdd" class="w100">
+                        <option value="Mango" {{ 'selected' if producto == 'mango' else '' }}>Mango</option>
+                        <option value="Rambutan" {{ 'selected' if producto == 'rambutan' else '' }}>Rambután</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- FILA 3: CATEGORIA / REJAS / PESO -->
+            <div class="cut-row">
+
+                <div class="il">
+                    <label>Categoria</label>
+                    <select id="categoriaAdd">
+                        <option value="">-- Seleccione categoría --</option>
+                    </select>
+                </div>
+
+                <div class="il">
+                    <label>Rejas</label>
+                    <input type="number" id="edRejas" min="0">
+                </div>
+                <div class="il">
+                    <label>Peso por Reja</label>
+                    <input type="number" id="peso" min="0">
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ============================
+             DETALLE DE LA MERMA
+        ============================= -->
+        <form id="pCorte" class="mb20">
+
+            <div class="cut-row">
+
+                <div class="il">
+                    <label>Peso total</label>
+                    <input type="text" id="edPeso" disabled>
+                </div>
+
+                <div class="il">
+                    <label>Huerta</label>
+                    <select id="cHuerta" class="w100">
+                        {% for h in huertas %}
+                            <option value="{{ h.nId }}"
+                                {% if h.cHuerta == huerta %}selected{% endif %}>
+                                {{ h.cHuerta }}
+                            </option>
+                        {% endfor %}
+                    </select>                
+                </div>
+
+                <div class="il">
+                    <label>Corte</label>
+                    <select id="dCorte" class="w100">
+                        <option value="">-- Seleccione corte --</option>
+                    </select>
+                </div>
+
+                <div class="il">
+                    <label>&nbsp;</label>
+                    <button type="button" id="btnGuardar">➕ Agregar</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- ============================
+             TABLA DE PARTIDAS
+        ============================= -->
+        <div class="gridForm">
+            <div class="grid">
+                <table id="tablaPartidas">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Rejas</th>
+                            <th>Peso</th>
+                            <th>Huerta</th>
+                            <th>Corte</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <!-- aquí se insertarán las filas dinámicas -->
+
+                        <tr class="totales">
+                            <td align="center">TOTALES</td>
+                            <td align="right" id="totRejas">0</td>
+                            <td align="right" id="totPeso">0</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            <div class="cut-row">
+                <div class="il" style="width:48%">
+                    <label>Observaciones</label>
+                    <input type="text" id="observaciones" class="w100">
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+function normalizarFecha(fecha) {
+    return new Date(fecha).toISOString().slice(0, 10);
+}
+
+/* ===========================
+   KILOS USADOS EN UN CORTE
+=========================== */
+function kilosUsadosEnCorte(corte) {
+    const corteNorm = normalizarFecha(corte);
+
+    const usados = partidas
+        .filter(p => normalizarFecha(p.corte) === corteNorm)
+        .reduce((sum, p) => sum + (parseFloat(p.peso) || 0), 0);
+    return usados;
+}
+
+/* ===========================
+   LIMPIAR NÚMERO
+=========================== */
+function limpiarNumero(valor) {
+    return parseFloat(
+        valor.toString().replace(/[$,]/g, "")
+    ) || 0;
+}
+
+/* ===========================
+   FORMATO DE NÚMERO
+=========================== */
+const formatoNumero = new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+/* ===========================
+   PESO TOTAL = rejas × peso_por_reja
+=========================== */
+const rejas = document.getElementById("edRejas");
+const pesoUnitario = document.getElementById("peso");
+const pesoTotal = document.getElementById("edPeso");
+
+function recalcularPeso() {
+    const r = parseFloat(rejas.value) || 0;
+    const p = parseFloat(pesoUnitario.value) || 0;
+    pesoTotal.value = formatoNumero.format(r * p);
+}
+
+rejas.addEventListener("input", recalcularPeso);
+pesoUnitario.addEventListener("input", recalcularPeso);
+
+let partidas = {{ partidas | tojson }};
+const categoria = document.getElementById("categoriaAdd");
+const peso = document.getElementById("edPeso");
+const btn = document.getElementById("btnGuardar");
+const tbody = document.querySelector("#tablaPartidas tbody");
+
+function renderTabla() {
+    // Borrar filas excepto totales
+    tbody.querySelectorAll(".fila").forEach(f => f.remove());
+
+    let totRejas = 0;
+    let totPeso = 0;
+
+    partidas.forEach((p, index) => {
+        totRejas += p.rejas;
+        totPeso += p.peso;
+
+        const tr = document.createElement("tr");
+        tr.className = "fila";
+
+        tr.innerHTML = `
+            <td>${p.categoria}</td>
+            <td align="right">${formatoNumero.format(p.rejas)}</td>
+            <td align="right">${formatoNumero.format(p.peso)}</td>
+            <td>${p.huerta}</td>
+            <td>${p.corte}</td>
+            <td align="center">
+                <button type="button" onclick="eliminar(${index})">🗑</button>
+            </td>
+        `;
+
+        tbody.insertBefore(tr, tbody.querySelector(".totales"));
+    });
+
+    document.getElementById("totRejas").textContent = formatoNumero.format(totRejas);
+    document.getElementById("totPeso").textContent  = formatoNumero.format(totPeso);
+}
+
+renderTabla();
+
+document.getElementById("guardarCambios").addEventListener("click", () => {
+    const payload = {
+        fecha: document.getElementById("fecha_merma").value,
+        observaciones: document.getElementById("observaciones").value,
+        producto: "{{ producto }}",
+        partidas: partidas
+    };
+
+    fetch(window.location.pathname, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.ok) {
+            alert("Merma actualizada correctamente");
+            window.history.back();
+        } else {
+            alert(res.error);
+        }
+    });
+});
+
+function eliminar(i) {
+    partidas.splice(i, 1);
+    renderTabla();
+    renderCortes(); // 🔑 recalcular cortes disponibles
+}
+
+btn.addEventListener("click", function () {
+    const cat = categoria.value;
+    const r = parseFloat(rejas.value) || 0;
+    const pesoCalc = limpiarNumero(pesoTotal.value);
+
+    const huertaTxt = document.getElementById("cHuerta").selectedOptions[0].text;
+    const corteTxt  = document.getElementById("dCorte").value;
+
+    // 🔒 VALIDACIÓN: rejas y precio mayores que cero
+    if (pesoCalc > kilosDisponiblesCorte) {
+        alert(
+            "El peso capturado excede los kilos disponibles del corte.\n" +
+            "Disponibles: " + kilosDisponiblesCorte.toFixed(7) + " kg"
+        );
+        return;
+    }
+
+    const corteNorm = normalizarFecha(corteTxt);
+    const corteBase = cortesBase.find(
+        c => normalizarFecha(c.dFecha) === corteNorm
+    );
+    const kilosBase = corteBase ? corteBase.kilos_base : 0;
+    const usados = kilosUsadosEnCorte(corteTxt);
+    const disponiblesReales = kilosBase - usados;
+
+    // 🔒 VALIDACIÓN: no permitir exceder el inventario del corte
+
+    console.log(
+        "[VALIDACIÓN CORTE]",
+        {
+            corte: corteTxt,
+            kilos_base: kilosBase,
+            usados_actuales: usados,
+            disponibles_reales: disponiblesReales,
+            peso_intentado: pesoCalc
+        }
+    );
+
+    if (pesoCalc > disponiblesReales) {
+        alert(
+            "Este corte ya tiene kilos registrados.\n" +
+            "Disponibles reales: " + disponiblesReales.toFixed(2) + " kg"
+        );
+        return;
+    }
+
+    if (!cat) {
+        alert("Debe seleccionar una categoría");
+        return;
+    }
+
+    if (!corteTxt) {
+        alert("Debe seleccionar la fecha de corte");
+        return;
+    }
+
+    if (r <= 0 || pesoCalc <= 0) {
+        alert("Rejas y peso deben ser mayores que cero");
+        return;
+    }
+    
+    partidas.push({
+        producto_id: parseInt(categoria.value),
+        categoria: categoria.selectedOptions[0].text,
+        rejas: r,
+        peso: pesoCalc,
+        huerta_id: parseInt(document.getElementById("cHuerta").value),
+        huerta: huertaTxt,
+        corte: corteTxt
+    });
+
+    renderTabla();
+    renderCortes();
+    corteSel.value = corteTxt;
+    kilosDisponiblesCorte = parseFloat(
+        corteSel.selectedOptions[0]?.dataset.kilos || 0
+    );
+
+    // Limpiar campos para siguiente captura
+    rejas.value = "";
+    peso.value = "";
+});
+
+</script>
+
+<script>
+/* ===========================
+   CARGAR CATEGORÍAS DINÁMICAMENTE
+=========================== */
+const productoSel = document.getElementById("productoAdd");
+const categoriaSel = document.getElementById("categoriaAdd");
+
+function cargarCategorias() {
+
+    const producto = productoSel.value;
+    categoriaSel.innerHTML = `<option value="">-- Seleccione categoría --</option>`;
+
+    fetch(`/api/categorias/merma?producto=${producto}`)
+        .then(r => r.json())
+        .then(data => {
+
+            data.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat.nId;
+                opt.textContent = cat.cDescripcion;
+                opt.dataset.peso = cat.nPeso_reja; // 👈 clave para el cálculo
+                categoriaSel.appendChild(opt);
+            });
+        })
+        .catch(err => {
+            console.error("Error cargando categorías:", err);
+        });
+}
+
+// Disparadores
+productoSel.addEventListener("change", cargarCategorias);
+
+categoriaSel.addEventListener("change", function () {
+    const peso = this.selectedOptions[0]?.dataset.peso || 0;
+    document.getElementById("peso").value = peso;
+    recalcularPeso();
+});
+</script>
+
+<script>
+/* ===========================
+   CARGAR CORTES DINÁMICAMENTE
+=========================== */
+let kilosDisponiblesCorte = 0;
+let cortesBase = [];
+const huertaSel   = document.getElementById("cHuerta");
+const fechaSel    = document.getElementById("fecha_merma");
+const corteSel    = document.getElementById("dCorte");
+
+function renderCortes() {
+
+    corteSel.innerHTML = `<option value="">-- Seleccione corte --</option>`;
+
+    cortesBase.forEach((corte, i) => {
+
+        const usados = kilosUsadosEnCorte(corte.dFecha);
+        const disponibles = corte.kilos_base - usados;
+        const opt = document.createElement("option");
+        opt.value = normalizarFecha(corte.dFecha);
+
+        if (disponibles <= 0) {
+            opt.textContent = `${opt.value} (0.00 kg - agotado)`;
+            opt.disabled = true;
+            opt.dataset.kilos = 0;
+        } else {
+            opt.textContent = `${opt.value} ("${formatoNumero.format(disponibles)} kg")`;
+            opt.dataset.kilos = disponibles;
+        }
+
+        corteSel.appendChild(opt);
+
+        if (i === 0 && disponibles > 0) {
+            kilosDisponiblesCorte = disponibles;
+        }
+    });
+}
+
+function cargarCortes() {
+
+    const producto = productoSel.value;
+    const huerta   = huertaSel.value;
+    const fecha    = fechaSel.value;
+
+    if (!producto || !huerta || !fecha) return;
+
+    cortesBase=[];
+    kilosDisponiblesCorte = 0;
+    corteSel.innerHTML = `<option value="">-- Seleccione corte --</option>`;
+
+    fetch(`/api/mermas/edicion?producto=${producto}&huerta=${huerta}&fecha=${fecha}&merma={{ merma.nId }}`)
+        .then(r => r.json())
+        .then(data => {
+
+            cortesBase = data.map(r => {
+                const kb = parseFloat(r.kilos_base);
+                return {
+                    dFecha: r.dFecha,
+                    kilos_base: kb
+                };
+            });
+
+            renderCortes();
+        });
+}
+
+productoSel.addEventListener("change", cargarCortes);
+huertaSel.addEventListener("change", cargarCortes);
+fechaSel.addEventListener("change", cargarCortes);
+corteSel.addEventListener("change", function () {
+    kilosDisponiblesCorte = parseFloat(this.selectedOptions[0].dataset.kilos || 0);
+
+}
+);
+
+</script>
+
+<script>
+const partidasIniciales = {{ partidas | tojson }};
+partidas = partidasIniciales;
+renderTabla();
+
+document.getElementById("fecha_merma").value = "{{ merma.dFecha_deshecho }}";
+document.getElementById("observaciones").value = "{{ merma.cObservaciones }}";
+
+</script>
+
+{% endblock %}

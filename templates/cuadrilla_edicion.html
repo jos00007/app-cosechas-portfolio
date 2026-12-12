@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Editar cuadrilla{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="client-panel">
+
+        <!-- BOTÓN SUPERIOR -->
+        <div class="panel-header">
+            <h2>Editar cuadrilla</h2>
+            <button type="button" class="btn-primary" id="actualizarCuadrilla">
+                💾 Guardar
+            </button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="Cuadrillas" class="panel-body">
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <label>Nombre de cuadrilla</label>
+                    <input type="text" id="cCuadrilla" name="cCuadrilla" placeholder="Escribe el nombre"
+                        value="{{ cuadrilla.cCuadrilla }}" maxlength="100" pattern="[A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]+"
+                        title="Solo se permiten letras, números y espacios, máximo 100 caracteres"
+                        required>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const cCuadrilla = document.getElementById("cCuadrilla");
+
+cCuadrilla.addEventListener("input", () => {
+    // Elimina caracteres especiales en tiempo real
+    cCuadrilla.value = cCuadrilla.value.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ ]/g, '');
+});
+</script>
+
+<script>
+const CUADRILLA_ID = {{ cuadrilla.nId | int }};
+
+document.getElementById("actualizarCuadrilla").addEventListener("click", async () => {
+
+    const cCuadrilla = document.getElementById("cCuadrilla").value.trim();
+    if (!cCuadrilla) {
+        alert("Debes ingresar el nombre de la cuadrilla");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/cuadrillas/editar/${CUADRILLA_ID}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                cCuadrilla: cCuadrilla,
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+            alert("Cuadrilla actualizada correctamente");
+        } else {
+            alert("Error: " + result.error);
+        }
+
+    } catch (error) {
+        alert("Error al guardar: " + error);
+    }
+});
+</script>
+
+{% endblock %}

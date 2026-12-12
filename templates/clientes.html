@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Clientes{% endblock %}
+{% block content %}
+
+    <!-- =========================
+         VENTAS POR FACTURAS
+    ========================== -->
+<div class="dashbox fw">
+    <div class="title-bar">
+        <div class="title">Clientes</div>
+
+        <a href="{{ url_for('nuevo_cliente') }}" class="btn-add">➕ Nuevo cliente</a>
+    </div>
+    <div class="frame grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Clasificacion</th>
+                    <th>Dolares</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in clientes %}
+                <tr>
+                    <td>{{ row.Clientes }}</td>
+                    <td>{{ row.Tipo }}</td>
+                    <td class="center">
+                        <span class="status {{ 'ok' if row.Dolar == '1' else 'bad' }}"></span>
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_cliente', id=row.nId, fecha=fecha_raw) }}" class="btn-edit">✏️</a>
+                            <a href="{{ url_for('borrar_cliente', id=row.nId) }}"
+                            class="btn-delete"
+                            onclick="return confirm('¿Deseas eliminar este cliente?');">
+                            🗑
+                            </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

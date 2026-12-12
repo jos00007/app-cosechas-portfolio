@@ -1,0 +1,1421 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+
+<div class="reportes-container">
+
+    <!-- ENCABEZADO -->
+    <div class="panel-header">
+        <h2>Reportes</h2>
+    </div>
+
+    <button class="btn-secondary" id="btnDescargar">
+        Descargar
+    </button>
+
+    <!-- =========================
+         FILTROS (PREPARADOS)
+    ========================== -->
+    
+    <div class="panel-body filtros">
+
+        <div class="cut-row">
+            <div class="il" style="width:15%">
+                <label>Fecha inicio</label>
+                <input type="date" id="fechaInicio">
+            </div>
+
+            <div class="il" style="width:15%">
+                <label>Fecha fin</label>
+                <input type="date" id="fechaFin">
+            </div>
+
+            <div class="form-col">
+                <button class="btn-primary" id="btnAplicarFiltros">
+                    Aplicar filtros
+                </button>
+            </div>
+            
+            {% if reporte == 'empacadorak' or reporte == 'huertas' or reporte == 'clientek' %}
+                <button class="btn-primary" id="btnToggleVentas">
+                    Ver Importes
+                </button>
+            {% endif %}
+
+            {% if reporte == 'huertas' %}
+                <button class="btn-primary" id="btnToggleHuertas">
+                    Ver en Kilos
+                </button>
+            {% endif %}
+
+            {% if reporte == 'cuadrillas' %}
+                <button class="btn-primary" id="btnToggleCuadrillas">
+                    Ver raya
+                </button>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- =========================
+         REPORTE 1 CAMPOS
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelCampos"
+        style="{{ 'display:block' if reporte == 'campos' else 'display:none' }}">
+        <h3>Cosecha por Huerta</h3>
+        <div id="chartCamposHuerta" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 2 REJAS
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelRejas" 
+        style="display:none">
+        <h3>Rejas por Huerta</h3>
+        <div id="chartRejasHuerta" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 2 IMPORTES
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelImportes" 
+        style="display:none">
+        <h3>Importes por Huerta</h3>
+        <div id="chartImportesHuerta" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 3 KILOS
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelKilos" 
+        style="display:none">
+        <h3>Kilogramos por Huerta</h3>
+        <div id="chartKilosHuerta" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 4 VENTAS
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelVentas" 
+        style="{{ 'display:block' if reporte == 'ventas' else 'display:none' }}">
+        <h3>Ventas por Huerta</h3>
+        <div id="chartVentasHuerta" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 5 REJAS POR CUADRILLA
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelCuadrillas" 
+        style="display:none">
+        <h3>Rejas por Cuadrilla</h3>
+        <div id="chartRejasCuadrilla" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 5 RAYA POR CUADRILLA
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelRaya" 
+        style="display:none">
+        <h3>Raya por Cuadrilla</h3>
+        <div id="chartRaya" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 6 KILOS POR EMPACADORA
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelEmpacadorak" 
+        style="display:none">
+        <h3>Kilos por Empacadora</h3>
+        <div id="chartKilosEmpacadora" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 6 KILOS POR EMPACADORA
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelEmpacadorav" 
+        style="display:none">
+        <h3>Ventas por Empacadora</h3>
+        <div id="chartVentasEmpacadora" style="width: 100%; height: 450px;"></div>
+    </div>
+
+    <!-- =========================
+         REPORTE 7 KILOS POR CLIENTE
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelClientek" 
+        style="display:none">
+        <h3>Kilos por Cliente</h3>
+        <div id="chartKilosCliente" style="width: 100%; height: 450px;"></div>
+    </div>
+
+        <!-- =========================
+         REPORTE 8 VENTAS POR CLIENTE
+    ========================== -->
+    <div class="panel-body reporte-panel" 
+        id="panelClientev" 
+        style="display:none">
+        <h3>Ventas por Cliente</h3>
+        <div id="chartVentasCliente" style="width: 100%; height: 450px;"></div>
+    </div>
+
+</div>
+
+<!-- =========================
+     ECHARTS
+========================== -->
+<script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+<!-- =========================
+     SHEETJS
+========================== -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+let chartCampos = null;
+let chartRejas  = null;
+let chartKilos  = null;
+let chartImportes  = null;
+let chartVentas = null;
+let chartCuadrillas = null;
+let chartRayaCuadrillas = null;
+let chartEmpacadorask = null;
+let chartEmpacadorasv = null;
+let chartClientesk = null;
+let chartClientesv = null;
+
+const dataStore = {
+    huertas: {
+        rejas: [],
+        kilos: [],
+        importes: [],
+        ventas: []        // ← NUEVO
+    },
+    campos: {
+        rejas: []         // ← NUEVO
+    },
+    cuadrillas: {
+        rejas: []         // ← NUEVO
+    },
+    huertas: {
+        ventas: []         // ← NUEVO
+    },
+    clientek: {
+        kilos: [],
+        ventas: []
+    },
+    empacadorak: {
+        kilos: [],
+        ventas: []
+    }
+};
+
+/* =========================
+   UTILIDADES
+========================== */
+function getFiltros() {
+    return {
+        fecha_inicio: document.getElementById("fechaInicio").value,
+        fecha_fin: document.getElementById("fechaFin").value,
+/*        cuadrilla_id: document.getElementById("cCuadril").value*/
+    };
+}
+
+/* =========================
+   REPORTE: REJAS CAMPO
+========================== */
+async function cargarRejasCampo() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/rejas-campo?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para cosecha por huerta");
+        return;
+    }
+
+    dataStore.campos.rejas = data;
+
+    const el = document.getElementById("chartCamposHuerta");
+
+    if (chartCampos) {
+        chartCampos.dispose();
+    }
+
+    chartCampos = echarts.init(el);
+
+    const huertas = data.map(d => d.huerta);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: huertas,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Rejas'
+        },
+        series: [
+            { name: 'Campo',     type: 'bar', stack: 'total', data: data.map(d => d.campo) },
+            { name: 'Rendimiento',     type: 'bar', stack: 'total', data: data.map(d => d.rendimiento) },
+            { name: 'Basura',     type: 'bar', stack: 'total', data: data.map(d => d.basura) },
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+        ]
+    };
+
+    chartCampos.setOption(option);
+
+    chartCampos.off("click"); // evita duplicados
+    chartCampos.on("click", function (params) {
+
+        // params.name = categoría (huerta)
+        // params.seriesName = Primera, Segunda, etc
+        // params.value = valor
+
+        const huerta = params.name; // "Campo" o "Rendimiento"
+
+        // Redirección
+        window.location.href = `/reportes/huerta-detalle?kilos=1&campo=${encodeURIComponent(huerta)}`;
+    });
+}
+
+/* =========================
+   REPORTE: RENDIMIENTO HUERTA
+========================== */
+async function cargarRejasHuerta() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/rejas-huerta?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para rejas por huerta");
+        return;
+    }
+
+    dataStore.huertas.rejas = data;
+
+    const el = document.getElementById("chartRejasHuerta");
+
+    if (chartRejas) {
+        chartRejas.dispose();
+    }
+
+    chartRejas = echarts.init(el);
+
+    const huertas = data.map(d => d.huerta);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: huertas,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Rejas'
+        },
+        series: [
+            { name: 'Primera',     type: 'bar', stack: 'total', data: data.map(d => d.primera) },
+            { name: 'Segunda',     type: 'bar', stack: 'total', data: data.map(d => d.segunda) },
+            { name: 'Tercera',     type: 'bar', stack: 'total', data: data.map(d => d.tercera) },
+            { name: 'Lacrado',     type: 'bar', stack: 'total', data: data.map(d => d.deforme) },
+            { name: 'Maduro',      type: 'bar', stack: 'total', data: data.map(d => d.maduro) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#28B463', /*Verde*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+            '#8E44AD'  /*Morado*/
+        ]
+    };
+
+    chartRejas.setOption(option);
+
+    chartRejas.off("click"); // evita duplicados
+    chartRejas.on("click", function (params) {
+
+        // params.name = categoría (huerta)
+        // params.seriesName = Primera, Segunda, etc
+        // params.value = valor
+
+        const huerta = params.name;
+
+        // Redirección
+        window.location.href = `/reportes/huerta-detalle?kilos=1&huerta=${encodeURIComponent(huerta)}`;
+    });
+}
+
+/* =========================
+   REPORTE: KILOS POR HUERTA
+========================== */
+async function cargarKilosHuerta() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/kilos-huerta?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para kilos por huerta");
+        return;
+    }
+
+    dataStore.huertas.kilos = data;
+
+    const el = document.getElementById("chartKilosHuerta");
+
+    if (chartKilos) {
+        chartKilos.dispose();
+    }
+
+    chartKilos = echarts.init(el);
+
+    const huertas = data.map(d => d.huerta);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: huertas,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Kilogramos'
+        },
+        series: [
+            { name: 'Primera', type: 'bar', stack: 'total', data: data.map(d => d.primera) },
+            { name: 'Segunda', type: 'bar', stack: 'total', data: data.map(d => d.segunda) },
+            { name: 'Tercera', type: 'bar', stack: 'total', data: data.map(d => d.tercera) },
+            { name: 'Lacrado', type: 'bar', stack: 'total', data: data.map(d => d.deforme) },
+            { name: 'Maduro',  type: 'bar', stack: 'total', data: data.map(d => d.maduro) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#28B463', /*Verde*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+            '#8E44AD'  /*Morado*/
+        ]
+    };
+
+    chartKilos.setOption(option);
+
+    chartKilos.off("click"); // evita duplicados
+    chartKilos.on("click", function (params) {
+
+        // params.name = categoría (huerta)
+        // params.seriesName = Primera, Segunda, etc
+        // params.value = valor
+
+        const huerta = params.name;
+
+        // Redirección
+        window.location.href = `/reportes/huerta-detalle?kilos=1&huerta=${encodeURIComponent(huerta)}`;
+    });
+}
+
+/* =========================
+   REPORTE: IMPORTES POR HUERTA
+========================== */
+async function cargarImportesHuerta() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/importes-huerta?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para ventas por huerta");
+        return;
+    }
+
+    dataStore.huertas.importes = data;
+
+    const el = document.getElementById("chartImportesHuerta");
+
+    if (chartImportes) {
+        chartImportes.dispose();
+    }
+
+    chartImportes = echarts.init(el);
+
+    const huerta = data.map(d => d.huerta);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: huerta,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: '$'
+        },
+        series: [
+            { name: 'Pesos',     type: 'bar', stack: 'total', data: data.map(d => d.MXN) },
+            { name: 'Dolares',     type: 'bar', stack: 'total', data: data.map(d => d.USD) }
+        ],
+        color: [
+            '#28B463', /*Verde*/
+            '#2E86C1', /*Azul*/
+        ]
+    };
+
+    chartImportes.setOption(option);
+}
+
+/* =========================
+   REPORTE: VENTAS POR HUERTA
+========================== */
+async function cargarVentasHuerta() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/ventas-huerta?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para ventas por huerta");
+        return;
+    }
+
+    dataStore.huertas.ventas = data;
+
+    const el = document.getElementById("chartVentasHuerta");
+
+    if (chartVentas) {
+        chartVentas.dispose();
+    }
+
+    chartVentas = echarts.init(el);
+
+    const huertas = data.map(d => d.huerta);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: huertas,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Kilogramos'
+        },
+        series: [
+            { name: 'Venta', type: 'bar', stack: 'total', data: data.map(d => d.venta) },
+            { name: 'Merma', type: 'bar', stack: 'total', data: data.map(d => d.merma) }
+        ],
+        color: [
+            '#28B463', /*Verde*/
+            '#E74C3C', /*Rojo*/
+        ]
+    };
+
+    chartVentas.setOption(option);
+}
+
+/* =========================
+   REPORTE: RENDIMIENTO CUADRILLA
+========================== */
+async function cargarRejasCuadrilla() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/rejas-cuadrilla?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para rejas por cuadrilla");
+        return;
+    }
+
+    dataStore.cuadrillas.rejas = data;
+
+    const el = document.getElementById("chartRejasCuadrilla");
+
+    if (chartCuadrillas) {
+        chartCuadrillas.dispose();
+    }
+
+    chartCuadrillas = echarts.init(el);
+
+    const cuadrilla = data.map(d => d.cuadrilla);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: cuadrilla,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Rejas'
+        },
+        series: [
+            { name: 'Primera',     type: 'bar', stack: 'total', data: data.map(d => d.primera) },
+            { name: 'Segunda',     type: 'bar', stack: 'total', data: data.map(d => d.segunda) },
+            { name: 'Tercera',     type: 'bar', stack: 'total', data: data.map(d => d.tercera) },
+            { name: 'Lacrado',     type: 'bar', stack: 'total', data: data.map(d => d.deforme) },
+            { name: 'Maduro',      type: 'bar', stack: 'total', data: data.map(d => d.maduro) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#28B463', /*Verde*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+            '#8E44AD'  /*Morado*/
+        ]
+    };
+
+    chartCuadrillas.setOption(option);
+
+    chartCuadrillas.off("click"); // evita duplicados
+    chartCuadrillas.on("click", function (params) {
+
+        // params.name = categoría (huerta)
+        // params.seriesName = Primera, Segunda, etc
+        // params.value = valor
+
+        const cuadrilla = params.name;
+
+        // Redirección
+        window.location.href = `/reportes/huerta-detalle?kilos=1&cuadrilla=${encodeURIComponent(cuadrilla)}`;
+    });
+
+}
+
+/* =========================
+   REPORTE: RAYA CUADRILLA
+========================== */
+async function cargarRayaCuadrilla() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/raya-cuadrilla?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para raya por cuadrilla");
+        return;
+    }
+
+    dataStore.cuadrillas.raya = data;
+
+    const el = document.getElementById("chartRaya");
+
+    if (chartRayaCuadrillas) {
+        chartRayaCuadrillas.dispose();
+    }
+
+    chartRayaCuadrillas = echarts.init(el);
+
+    const cuadrilla = data.map(d => d.cuadrilla);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: cuadrilla,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Rejas'
+        },
+        series: [
+            { name: 'Campo',     type: 'bar', stack: 'total', data: data.map(d => d.campo) },
+            { name: 'Basura',     type: 'bar', stack: 'total', data: data.map(d => d.basura) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#E74C3C', /*Rojo*/
+        ]
+    };
+
+    chartRayaCuadrillas.setOption(option);
+
+    chartRayaCuadrillas.off("click"); // evita duplicados
+    chartRayaCuadrillas.on("click", function (params) {
+
+        // params.name = categoría (huerta)
+        // params.seriesName = Primera, Segunda, etc
+        // params.value = valor
+
+        const cuadrilla = params.name;
+
+        // Redirección
+        window.location.href = `/reportes/huerta-detalle?kilos=1&cuadrilla=${encodeURIComponent(cuadrilla)}`;
+    });
+
+}
+
+/* =========================
+   REPORTE: KILOS EMPACADORA
+========================== */
+async function cargarKilosEmpacadora() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/kilos-empacadora?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para kilos por empacadora");
+        return;
+    }
+
+    dataStore.empacadorak.kilos = data;
+
+    const el = document.getElementById("chartKilosEmpacadora");
+
+    if (chartEmpacadorask) {
+        chartEmpacadorask.dispose();
+    }
+
+    chartEmpacadorask = echarts.init(el);
+
+    const empacadora = data.map(d => d.empacadora);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: empacadora,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Kilogramos'
+        },
+        series: [
+            { name: 'Primera',     type: 'bar', stack: 'total', data: data.map(d => d.primera) },
+            { name: 'Segunda',     type: 'bar', stack: 'total', data: data.map(d => d.segunda) },
+            { name: 'Tercera',     type: 'bar', stack: 'total', data: data.map(d => d.tercera) },
+            { name: 'Lacrado',     type: 'bar', stack: 'total', data: data.map(d => d.deforme) },
+            { name: 'Maduro',      type: 'bar', stack: 'total', data: data.map(d => d.maduro) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#28B463', /*Verde*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+            '#8E44AD'  /*Morado*/
+        ]
+    };
+
+    chartEmpacadorask.setOption(option);
+}
+
+/* =========================
+   REPORTE: VENTAS EMPACADORA
+========================== */
+async function cargarVentasEmpacadora() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/ventas-empacadora?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para ventas por empacadora");
+        return;
+    }
+
+    dataStore.empacadorak.ventas = data;
+
+    const el = document.getElementById("chartVentasEmpacadora");
+
+    if (chartEmpacadorasv) {
+        chartEmpacadorasv.dispose();
+    }
+
+    chartEmpacadorasv = echarts.init(el);
+
+    const cliente = data.map(d => d.cliente);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: cliente,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: '$'
+        },
+        series: [
+            { name: 'Pesos',     type: 'bar', stack: 'total', data: data.map(d => d.MXN) },
+            { name: 'Dolares',     type: 'bar', stack: 'total', data: data.map(d => d.USD) }
+        ],
+        color: [
+            '#28B463', /*Verde*/
+            '#2E86C1', /*Azul*/
+        ]
+    };
+
+    chartEmpacadorasv.setOption(option);
+}
+
+/* =========================
+   REPORTE: KILOS CLIENTE
+========================== */
+async function cargarKilosCliente() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/kilos-cliente?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para kilos por cliente");
+        return;
+    }
+
+    dataStore.clientek.kilos = data;
+
+    const el = document.getElementById("chartKilosCliente");
+
+    if (chartClientesk) {
+        chartClientesk.dispose();
+    }
+
+    chartClientesk = echarts.init(el);
+
+    const cliente = data.map(d => d.cliente);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: cliente,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'Kilogramos'
+        },
+        series: [
+            { name: 'Primera',     type: 'bar', stack: 'total', data: data.map(d => d.primera) },
+            { name: 'Segunda',     type: 'bar', stack: 'total', data: data.map(d => d.segunda) },
+            { name: 'Tercera',     type: 'bar', stack: 'total', data: data.map(d => d.tercera) },
+            { name: 'Lacrado',     type: 'bar', stack: 'total', data: data.map(d => d.deforme) },
+            { name: 'Maduro',      type: 'bar', stack: 'total', data: data.map(d => d.maduro) }
+        ],
+        color: [
+            '#2E86C1', /*Azul*/
+            '#28B463', /*Verde*/
+            '#F1C40F', /*Amarillo*/
+            '#E74C3C', /*Rojo*/
+            '#8E44AD'  /*Morado*/
+        ]
+    };
+
+    chartClientesk.setOption(option);
+}
+
+/* =========================
+   REPORTE: VENTAS CLIENTE
+========================== */
+async function cargarVentasCliente() {
+
+    const filtros = getFiltros();
+    const params = new URLSearchParams(filtros).toString();
+
+    const res = await fetch(`/api/reportes/ventas-cliente?${params}`);
+    const data = await res.json();
+
+    if (!data.length) {
+        console.warn("Sin datos para ventas por cliente");
+        return;
+    }
+
+    dataStore.clientek.ventas = data;
+
+    const el = document.getElementById("chartVentasCliente");
+
+    if (chartClientesv) {
+        chartClientesv.dispose();
+    }
+
+    chartClientesv = echarts.init(el);
+
+    const cliente = data.map(d => d.cliente);
+
+    const option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        legend: {
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '3%',
+            bottom: '5%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: cliente,
+            axisLabel: { rotate: 30 }
+        },
+        yAxis: {
+            type: 'value',
+            name: '$'
+        },
+        series: [
+            { name: 'Pesos',     type: 'bar', stack: 'total', data: data.map(d => d.MXN) },
+            { name: 'Dolares',     type: 'bar', stack: 'total', data: data.map(d => d.USD) }
+        ],
+        color: [
+            '#28B463', /*Verde*/
+            '#2E86C1', /*Azul*/
+        ]
+    };
+
+    chartClientesv.setOption(option);
+}
+
+let modoHuertas = "rejas";
+
+function Huertas() {
+    const panelRejas = document.getElementById("panelRejas");
+    const panelKilos = document.getElementById("panelKilos");
+    const btn = document.getElementById("btnToggleHuertas");
+
+    if (modoHuertas === "rejas") {
+        panelRejas.style.display = "none";
+        panelKilos.style.display = "block";
+        btn.textContent = "Ver en Rejas";
+        cargarKilosHuerta();
+        modoHuertas = "kilos";
+    } else {
+        panelKilos.style.display = "none";
+        panelRejas.style.display = "block";
+        btn.textContent = "Ver en Kilos";
+        cargarRejasHuerta();
+        modoHuertas = "rejas";
+    }
+}
+
+let modoVentas = "kilos";
+let huertasPrevio = "rejas";
+
+function Ventas() {
+
+    const btn = document.getElementById("btnToggleVentas");
+
+    if (reporteActual === "clientek") {
+
+        const panelClientek = document.getElementById("panelClientek");
+        const panelClientev = document.getElementById("panelClientev");
+
+        if (modoVentas === "kilos") {
+            panelClientek.style.display = "none";
+            panelClientev.style.display = "block";
+            cargarVentasCliente();
+            btn.textContent = "Ver Kilos";
+            modoVentas = "ventas";
+        } else {
+            panelClientev.style.display = "none";
+            panelClientek.style.display = "block";
+            cargarKilosCliente();
+            btn.textContent = "Ver Importes";
+            modoVentas = "kilos";
+        }
+
+    }
+
+    else if (reporteActual === "empacadorak") {
+
+        const panelEmpacadorak = document.getElementById("panelEmpacadorak");
+        const panelEmpacadorav = document.getElementById("panelEmpacadorav");
+
+        if (modoVentas === "kilos") {
+            panelEmpacadorak.style.display = "none";
+            panelEmpacadorav.style.display = "block";
+            cargarVentasEmpacadora();
+            btn.textContent = "Ver Kilos";
+            modoVentas = "ventas";
+        } else {
+            panelEmpacadorav.style.display = "none";
+            panelEmpacadorak.style.display = "block";
+            cargarKilosEmpacadora();
+            btn.textContent = "Ver Importes";
+            modoVentas = "kilos";
+        }
+    }
+
+    else if (reporteActual === "huertas") {
+
+        const panelRejas = document.getElementById("panelRejas");
+        const panelKilos = document.getElementById("panelKilos");
+        const panelImportes = document.getElementById("panelImportes");
+
+        if (modoVentas === "normal") {
+
+            // guardar estado previo
+            huertasPrevio = modoHuertas;
+
+            // ocultar lo actual
+            if (modoHuertas === "rejas") panelRejas.style.display = "none";
+            if (modoHuertas === "kilos") panelKilos.style.display = "none";
+
+            panelImportes.style.display = "block";
+            cargarImportesHuerta();
+
+            btn.textContent = "Regresar";
+            modoVentas = "importes";
+
+            } else {
+
+                panelImportes.style.display = "none";
+
+                if (huertasPrevio === "rejas") {
+                    panelRejas.style.display = "block";
+                    cargarRejasHuerta();
+                } else {
+                    panelKilos.style.display = "block";
+                    cargarKilosHuerta();
+                }
+
+                btn.textContent = "Ver Importes";
+                modoVentas = "normal";
+            }
+    }
+}
+
+let modoCuadrillas = "cuadrillas";
+
+function Raya() {
+    const panelCuadrillas = document.getElementById("panelCuadrillas");
+    const panelRaya = document.getElementById("panelRaya");
+    const btn = document.getElementById("btnToggleCuadrillas");
+
+    if (modoCuadrillas === "cuadrillas") {
+
+        panelCuadrillas.style.display = "none";
+        panelRaya.style.display = "block";
+
+        btn.textContent = "Ver Rendimiento";
+
+        cargarRayaCuadrilla();
+
+        modoCuadrillas = "raya";
+
+    } else {
+
+        panelRaya.style.display = "none";
+        panelCuadrillas.style.display = "block";
+
+        btn.textContent = "Ver Raya";
+
+        cargarRejasCuadrilla();
+
+        modoCuadrillas = "cuadrillas";
+    }
+}
+
+
+function obtenerImagenChart(chart) {
+    return chart.getDataURL({
+        type: 'png',
+        pixelRatio: 2,
+        backgroundColor: '#fff'
+    });
+}
+
+function obtenerContextoExportacion() {
+
+    console.log(reporteActual, modoVentas);
+
+    if (reporteActual === "clientek") {
+        return modoVentas === "kilos"
+            ? {
+                chart: chartClientesk,
+                data: dataStore.clientek.kilos,
+                titulo: "Kilos por Cliente",
+                nombre: "Kilos_Cliente.xlsx"
+            }
+            : {
+                chart: chartClientesv,
+                data: dataStore.clientek.ventas,
+                titulo: "Ventas por Cliente",
+                nombre: "Ventas_Cliente.xlsx"
+            };
+    }
+
+    if (reporteActual === "empacadorak") {
+        return modoVentas === "kilos"
+            ? {
+                chart: chartEmpacadorask,
+                data: dataStore.empacadorak.kilos,
+                titulo: "Kilos por Empacadora",
+                nombre: "Kilos_Empacadora.xlsx"
+            }
+            : {
+                chart: chartEmpacadorasv,
+                data: dataStore.empacadorak.ventas,
+                titulo: "Ventas por Empacadora",
+                nombre: "Ventas_Empacadora.xlsx"
+            };
+    }
+
+    if (reporteActual === "huertas") {
+
+        if (modoVentas === "importes") {
+            return {
+                chart: chartImportes,
+                data: dataStore.huertas.importes,
+                titulo: "Importes por Huerta",
+                nombre: "Importes_Huerta.xlsx"
+            };
+        }
+
+        if (modoVentas === "ventas") {
+            return {
+                chart: chartVentas,
+                data: dataStore.huertas.ventas,
+                titulo: "Ventas por Huerta",
+                nombre: "Ventas_Huerta.xlsx"
+            };
+        }
+
+        return modoHuertas === "rejas"
+            ? {
+                chart: chartRejas,
+                data: dataStore.huertas.rejas,
+                titulo: "Rejas por Huerta",
+                nombre: "Rejas_Huerta.xlsx"
+            }
+            : {
+                chart: chartKilos,
+                data: dataStore.huertas.kilos,
+                titulo: "Kilos por Huerta",
+                nombre: "Kilos_Huerta.xlsx"
+            };
+    }
+
+    if (reporteActual === "campos") {
+    return {
+        chart: chartCampos,
+        data: dataStore.campos.rejas,
+        titulo: "Rejas por Campo",
+        nombre: "Rejas_Campo.xlsx"
+    };
+}
+
+    if (reporteActual === "ventas") {
+    return {
+        chart: chartVentas,
+        data: dataStore.huertas.ventas,
+        titulo: "Ventas por Huerta",
+        nombre: "Ventas_Huerta.xlsx"
+    };
+}
+
+
+    if (reporteActual === "cuadrillas") {
+
+        if (modoCuadrillas === "cuadrillas") {
+            return {
+                chart: chartCuadrillas,
+                data: dataStore.cuadrillas.rejas,
+                titulo: "Rejas por Cuadrilla",
+                nombre: "Rejas_Cuadrilla.xlsx"
+            };
+        } else {
+            return {
+                chart: chartRayaCuadrillas,
+                data: dataStore.cuadrillas.raya,
+                titulo: "Raya por Cuadrilla",
+                nombre: "Raya_Cuadrilla.xlsx"
+            };
+        }
+    }
+
+    return null;
+}
+
+function descargarReporte() {
+
+    const ctx = obtenerContextoExportacion();
+
+    if (!ctx || !ctx.chart || !ctx.data.length) {
+        alert("No hay información para exportar");
+        return;
+    }
+
+    fetch("/api/reportes/exportar-excel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            imagen: obtenerImagenChart(ctx.chart),
+            datos: ctx.data,
+            titulo: ctx.titulo
+        })
+    })
+    .then(res => res.blob())
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = ctx.nombre;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    });
+}
+
+/* =========================
+   EVENTOS
+========================== */
+const reporteActual = "{{ reporte }}";
+
+const btnToggleHuertas = document.getElementById("btnToggleHuertas");
+if (btnToggleHuertas) {
+    btnToggleHuertas.addEventListener("click", Huertas);
+}
+
+const btnToggleVentas = document.getElementById("btnToggleVentas");
+if (btnToggleVentas) {
+    btnToggleVentas.addEventListener("click", Ventas);
+}
+
+const btnToggleCuadrillas = document.getElementById("btnToggleCuadrillas");
+if (btnToggleCuadrillas) {
+    btnToggleCuadrillas.addEventListener("click", Raya);
+}
+
+document.getElementById("btnAplicarFiltros")
+    .addEventListener("click", () => {
+
+        if (reporteActual === "huertas") {
+            if (modoHuertas === "rejas") {
+                cargarRejasHuerta();
+            } else {
+                cargarKilosHuerta();
+            }
+        }
+        else if (reporteActual === "clientek") {
+            if (modoVentas === "kilos") {
+                cargarKilosCliente();
+            } else {
+                cargarVentasCliente();
+            }
+        }
+        else if (reporteActual === "empacadorak") {
+            if (modoVentas === "kilos") {
+                cargarKilosEmpacadora();
+            } else {
+                cargarVentasEmpacadora();
+            }
+        }
+        else if (reporteActual === "campos") {
+            cargarRejasCampo();
+        }
+        else if (reporteActual === "ventas") {
+            cargarVentasHuerta();
+        }
+        else if (reporteActual === "cuadrillas") {
+            if (modoCuadrillas === "cuadrillas") {
+                cargarRejasCuadrilla();
+            } else {
+                cargarRayaCuadrilla();
+            }
+        }
+    });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const reporte = "{{ reporte }}";
+
+    if (reporte === "huertas") {
+        modoHuertas = "rejas";
+        document.getElementById("panelRejas").style.display = "block";
+        cargarRejasHuerta();
+    }
+    else if (reporte === "campos") {
+        cargarRejasCampo();
+    }
+    else if (reporte === "cuadrillas") {
+        modoCuadrillas = "cuadrillas";
+        document.getElementById("panelCuadrillas").style.display = "block";
+        cargarRejasCuadrilla();
+    }
+    else if (reporte === "empacadorak") {
+        modoVentas = "kilos";
+        document.getElementById("panelEmpacadorak").style.display = "block";
+        cargarKilosEmpacadora();
+    }
+    else if (reporte === "clientek") {
+        modoVentas = "kilos";
+        document.getElementById("panelClientek").style.display = "block";
+        cargarKilosCliente();
+    }
+    else if (reporte === "ventas") {
+        cargarVentasHuerta();
+    }
+});
+
+document.getElementById("btnDescargar")
+    .addEventListener("click", descargarReporte);
+
+</script>
+
+{% endblock %}

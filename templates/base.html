@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Producción Mango{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        {% if rol in ['CAPTURA', 'ADMIN'] %}
+            <div class="dropdown">
+                <button class="dropbtn">CATALOGOS</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('huertas') }}">Huertas</a>
+                    <a href="{{ url_for('cuadrillas') }}">Cuadrillas</a>
+                    <a href="{{ url_for('productos') }}">Productos</a>
+                    <a href="{{ url_for('clientes') }}">Clientes</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="header-left">
+        {% if rol in ['CAPTURA', 'ADMIN'] %}
+            <div class="dropdown">
+                <button class="dropbtn">NUEVO</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('nuevo_corte') }}">Corte</a>
+                    <a href="{{ url_for('nueva_venta') }}">Venta</a>
+                    <a href="{{ url_for('nueva_merma') }}">Merma</a>
+                    <a href="{{ url_for('rastreo') }}">Rastreo</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="header-center">
+        <div class="dropdown user-dropdown">
+            <button class="user-btn">
+                {{ user }} ▾
+            </button>
+            <div class="dropdown-content">
+                <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+                {% if user == "JOSUE" %}
+                    <a href="{{ url_for('nuevo_usuario') }}">Nuevo usuario</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="header-center">
+        <div class="date">{{ fecha }}</div>
+    </div>
+
+    <div class="header-right">
+        <img src="{{ url_for('static', filename='img/huerta_mango.jpg') }}" alt="Huerta de mango">
+    </div>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <h3>Productos</h3>
+        <ul class="product-list">
+            <li class="{{ 'active' if producto == 'mango' else '' }}">
+                <a href="{{ url_for('seleccionar_producto', nombre='mango') }}">Mango</a>
+            </li>
+            <li class="{{ 'active' if producto == 'rambutan' else '' }}">
+                <a href="{{ url_for('seleccionar_producto', nombre='rambutan') }}">Rambután</a>
+            </li>
+        </ul>
+
+        <hr>
+
+        {% if menu == "main" %}
+            <h3>Menú</h3>
+            <ul class="menu-list">
+
+                {% if rol in ['CAPTURA', 'ADMIN'] %}
+                    <li><a href="{{ url_for('cortes') }}">Cortes</a></li>
+                    <li><a href="{{ url_for('ventas') }}">Ventas</a></li>
+                {% endif %}
+                {% if rol in ['LECTURA', 'ADMIN'] %}
+                    <li><a href="{{ url_for('reportes') }}">Informes</a></li>
+                {% endif %}
+            </ul>
+
+        {% elif menu == "catalogos" %}
+            <ul class="menu-list">
+                <li class="back"><a href="{{ back_url }}">← Volver</a></li>
+            </ul>
+
+            <h3>Menú</h3>
+            <ul class="menu-list">
+                {% if rol in ['CAPTURA', 'ADMIN'] %}
+                    <li><a href="{{ url_for('ventas') }}">Ventas</a></li>
+                    <li><a href="{{ url_for('cortes') }}">Cortes</a></li>
+                {% endif %}
+                {% if rol in ['LECTURA', 'ADMIN'] %}
+                    <li><a href="{{ url_for('reportes') }}">Informes</a></li>
+                {% endif %}
+            </ul>
+
+        {% elif menu == "ventas" %}
+            <ul class="menu-list">
+                <li class="back"><a href="{{ back_url }}">← Volver</a></li>
+            </ul>
+
+            <h3>Ventas</h3>
+            <ul class="ventas-list">
+                <li class="{{ 'active' if clientes == 'empacadoras' else '' }}">
+                    <a href="{{ url_for('seleccionar_cliente', nombre='empacadoras') }}">Empacadoras</a>
+                </li>
+                <li class="{{ 'active' if clientes == 'clientes' else '' }}">
+                    <a href="{{ url_for('seleccionar_cliente', nombre='clientes') }}">Clientes</a>
+                </li>
+                <li class="{{ 'active' if clientes == 'mermas' else '' }}">
+                    <a href="{{ url_for('seleccionar_merma', nombre='mermas') }}">Mermas</a>
+                </li>
+            </ul>
+
+        {% elif menu == "cortes" %}
+            <ul class="menu-list">
+                <li class="back"><a href="{{ back_url }}">← Volver</a></li>
+            </ul>
+
+            <h3>Huertas</h3>
+            <ul class="huerta-list">
+                {% for row in huertas %}
+                    <li class="{{ 'active' if huerta == row.cHuerta else '' }}">
+                        <a href="{{ url_for('seleccionar_huerta', nombre=row.cHuerta) }}">
+                            {{ row.cHuerta }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+
+        {% elif menu == "reportes" %}
+            <ul class="menu-list">
+                <li class="back"><a href="{{ back_url }}">← Volver</a></li>
+
+                <li class="{{ 'active' if reporte == 'campos' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='campos') }}">Campos</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'huertas' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='huertas') }}">Huertas</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'ventas' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='ventas') }}">Ventas</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'cuadrillas' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='cuadrillas') }}">Cuadrillas</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'empacadorak' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='empacadorak') }}">Empacadoras</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'clientek' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='clientek') }}">Clientes</a>
+                </li>
+                <li class="{{ 'active' if reporte == 'comparativos' else '' }}">
+                    <a href="{{ url_for('seleccionar_reporte', nombre='comparativos') }}">Comparativos</a>
+                </li>
+            </ul>
+        {% endif %}
+    </aside>
+    
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+</body>
+</html>

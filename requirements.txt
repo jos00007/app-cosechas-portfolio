@@ -1,0 +1,9 @@
+Flask
+gunicorn
+pymysql
+werkzeug
+requests
+pandas
+cryptography
+xlsxwriter
+uvicorn[standard]

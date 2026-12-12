@@ -1,0 +1,706 @@
+{% extends "base.html" %}
+{% block title %}Edicion de venta{% endblock %}
+{% block content %}
+
+<div class="cutform">
+    <div class="form">
+
+        <!-- ============================
+             TÍTULO DE LA PÁGINA
+        ============================= -->
+        <h2 class="mb10">Editar venta</h2>
+
+        <!-- =====================================
+             BOTÓN SUPERIOR — GUARDAR TODO LA VENTA
+        ====================================== -->
+        <div class="fw mb20" style="text-align:right;">
+            <button type="button" class="btn-primary" id="guardarCambios">
+                💾 Guardar cambios
+            </button>
+        </div>
+
+        <!-- ============================
+             CABECERA DE LA VENTA
+        ============================= -->
+        <form id="dVenta" class="mb20">
+            <!-- FILA 1: INFORMACION DE LA VENTA --> 
+            <div class="cut-row">
+
+                <div class="il" style="width:30%">
+                    <label>Cliente</label>
+                    <select id="cCliente" class="w100">
+                        <option value="" disabled>Seleccione cliente</option>
+                        {% for h in cliente %}
+                            <option value="{{ h.nId }}" data-dolar="{{ h.lDolar }}"
+                                {% if h.nId == cliente_venta_id %}selected{% endif %}>
+                                {{ h.cNombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="il" style="width:5%; margin-bottom: 10px;">
+                    <label style="height: 0px;">Dólar</label><br>
+                    <input type="checkbox" id="chkDolar">
+                </div>
+
+                <div class="il" style="width:48%">
+                    <label>Fecha de venta</label>
+                    <input type="date" id="fecha_venta" value="{{ today }}" class="w100" style="width: 200px;">
+                </div>
+            </div>
+
+            <!-- FILA 2: LOTE/RECIBO/PRODUCTO -->
+            <div class="cut-row">
+                {% if clientes=="empacadoras" %}
+                <div class="il" style="width:22%">
+                    <label>Lote</label>
+                {% elif clientes=="clientes" %}
+                <div class="il" style="width:30%">
+                    <label>Folio</label>
+                {% endif %}
+                    <input type="text" id="lote" class="w100">
+                </div>
+
+                <div class="il" style="width:22%">
+                    <label>Recibo</label>
+                    <input type="text" id="recibo" class="w100">
+                </div>
+
+                {% if clientes=="empacadoras" %}
+                <div class="il" style="width:22%">
+                    <label>Rejas de rezaga</label>
+                    <input type="number" id="rezaga" class="w100" min="0">
+                </div>
+                
+                {% endif %}
+
+                <div class="il" style="width:22%">
+                    <label>Producto</label>
+                    <select id="productoAdd" class="w100">
+                        <option value="Mango" {{ 'selected' if producto == 'mango' else '' }}>Mango</option>
+                        <option value="Rambutan" {{ 'selected' if producto == 'rambutan' else '' }}>Rambután</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- FILA 3: CATEGORIA / REJAS / PRECIO -->
+            <div class="cut-row">
+
+                <div class="il">
+                    <label>Categoria</label>
+                    <select id="categoriaAdd">
+                        <option value="">-- Seleccione categoría --</option>
+                    </select>
+                </div>
+
+                <div class="il">
+                    <label>Rejas</label>
+                    <input type="number" id="edRejas" min="0">
+                </div>
+                <div class="il">
+                    <label>Peso por Reja</label>
+                    <input type="number" id="peso" min="0">
+                </div>
+
+                <div class="il">
+                    <label>Precio por Reja</label>
+                    <input type="number" id="precio" min="0">
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ============================
+             DETALLE DE LA VENTA
+        ============================= -->
+        <form id="pCorte" class="mb20">
+
+            <div class="cut-row">
+
+                <div class="il">
+                    <label>Peso total</label>
+                    <input type="text" id="edPeso" disabled>
+                </div>
+
+                <div class="il">
+                    <label>Precio total</label>
+                    <input type="text" id="edPrecio" disabled>
+                </div>
+
+                <div class="il">
+                    <label>Huerta</label>
+                    <select id="cHuerta" class="w100">
+                        {% for h in huertas %}
+                            <option value="{{ h.nId }}"
+                                {% if h.cHuerta == huerta %}selected{% endif %}>
+                                {{ h.cHuerta }}
+                            </option>
+                        {% endfor %}
+                    </select>                
+                </div>
+
+                <div class="il">
+                    <label>Corte</label>
+                    <select id="dCorte" class="w100">
+                        <option value="">-- Seleccione corte --</option>
+                    </select>
+                </div>
+
+                <div class="il">
+                    <label>&nbsp;</label>
+                    <button type="button" id="btnGuardar">➕ Agregar</button>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ============================
+             TABLA DE PARTIDAS
+        ============================= -->
+        <div class="gridForm">
+            <div class="grid">
+                <table id="tablaPartidas">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Rejas</th>
+                            <th>Peso</th>
+                            <th>Precio</th>
+                            <th>Importe</th>
+                            <th>Huerta</th>
+                            <th>Corte</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <!-- aquí se insertarán las filas dinámicas -->
+
+                        <tr class="totales">
+                            <td align="center">TOTALES</td>
+                            <td align="right" id="totRejas">0</td>
+                            <td align="right" id="totPeso">0</td>
+                            <td></td>
+                            <td align="right" id="totImporte">0</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            <div class="cut-row">
+                <div class="il" style="width:48%">
+                    <label>Observaciones</label>
+                    <input type="text" id="observaciones" class="w100">
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+/* ===========================
+   MANEJO DEL CHECKBOX DÓLAR
+=========================== */
+const clienteSel  = document.getElementById("cCliente");
+const chkDolar   = document.getElementById("chkDolar");
+
+clienteSel.addEventListener("change", function () {
+    const opt = this.selectedOptions[0];
+    const esDolar = opt ? opt.dataset.dolar : "0";
+    chkDolar.checked = (esDolar === "1");
+});
+</script>
+
+<script>
+function normalizarFecha(fecha) {
+    return new Date(fecha).toISOString().slice(0, 10);
+}
+
+/* ===========================
+   KILOS USADOS EN UN CORTE
+=========================== */
+function kilosUsadosEnHuertaCorte(huertaId, corte) {
+    const corteNorm = normalizarFecha(corte);
+
+    return partidas
+        .filter(p =>
+            p.huerta_id === huertaId &&
+            normalizarFecha(p.corte) === corteNorm
+        )
+        .reduce((sum, p) => sum + (parseFloat(p.peso) || 0), 0);
+}
+
+/* ===========================
+   LIMPIAR NÚMERO
+=========================== */
+function limpiarNumero(valor) {
+    return parseFloat(
+        valor.toString().replace(/[$,]/g, "")
+    ) || 0;
+}
+
+/* ===========================
+   FORMATO DE NÚMERO
+=========================== */
+const formatoNumero = new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+/* ===========================
+   FORMATO DE FECHA
+=========================== */
+function formatearFecha(fechaISO) {
+    if (!fechaISO) return "";
+
+    const [anio, mes, dia] = fechaISO.split("-");
+    return `${dia}-${mes}-${anio}`;
+}
+
+/* ===========================
+   FORMATO DE MONEDA
+=========================== */
+const formatoMoneda = new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    minimumFractionDigits: 2
+});
+
+/* ===========================
+   PRECIO TOTAL = rejas × precio_por_reja
+=========================== */
+const rejas = document.getElementById("edRejas");
+const precioUnitario = document.getElementById("precio");
+const precioTotal = document.getElementById("edPrecio");
+
+function recalcularPrecio() {
+    const r = parseFloat(rejas.value) || 0;
+    const p = parseFloat(precioUnitario.value) || 0;
+    precioTotal.value = formatoMoneda.format(r * p);
+}
+
+rejas.addEventListener("input", recalcularPrecio);
+precioUnitario.addEventListener("input", recalcularPrecio);
+/* ===========================
+   PESO TOTAL = rejas × peso_por_reja
+=========================== */
+const pesoUnitario = document.getElementById("peso");
+const pesoTotal = document.getElementById("edPeso");
+
+function recalcularPeso() {
+    const r = parseFloat(rejas.value) || 0;
+    const p = parseFloat(pesoUnitario.value) || 0;
+    pesoTotal.value = formatoNumero.format(r * p);
+}
+
+rejas.addEventListener("input", recalcularPeso);
+pesoUnitario.addEventListener("input", recalcularPeso);
+
+let partidas = {{ partidas | tojson }};
+const categoria = document.getElementById("categoriaAdd");
+const peso = document.getElementById("edPeso");
+const btn = document.getElementById("btnGuardar");
+const tbody = document.querySelector("#tablaPartidas tbody");
+
+function renderTabla() {
+    // Borrar filas excepto totales
+    tbody.querySelectorAll(".fila").forEach(f => f.remove());
+
+    let totRejas = 0;
+    let totPeso = 0;
+    let totImporte = 0;
+
+    partidas.forEach((p, index) => {
+        totRejas += p.rejas;
+        totPeso += p.peso;
+        totImporte += p.importe;
+
+        const tr = document.createElement("tr");
+        tr.className = "fila";
+
+        tr.innerHTML = `
+            <td>${p.categoria}</td>
+            <td align="right">${formatoNumero.format(p.rejas)}</td>
+            <td align="right">${formatoNumero.format(p.peso)}</td>
+            <td align="right">${formatoMoneda.format(p.precio)}</td>
+            <td align="right">${formatoMoneda.format(p.importe)}</td>
+            <td>${p.huerta}</td>
+            <td>${formatearFecha(p.corte)}</td>
+            <td align="center">
+                <button type="button" onclick="eliminar(${index})">🗑</button>
+            </td>
+        `;
+
+        tbody.insertBefore(tr, tbody.querySelector(".totales"));
+    });
+
+    document.getElementById("totRejas").textContent = formatoNumero.format(totRejas);
+    document.getElementById("totPeso").textContent  = formatoNumero.format(totPeso);
+    document.getElementById("totImporte").textContent = formatoMoneda.format(totImporte);
+}
+
+renderTabla();
+
+document.getElementById("guardarCambios").addEventListener("click", () => {
+    {% if clientes=="empacadoras" %}
+    const payload = {
+        fecha: document.getElementById("fecha_venta").value,
+        cliente: document.getElementById("cCliente").value,
+        lote: document.getElementById("lote").value,
+        recibo: document.getElementById("recibo").value,
+        rezaga: document.getElementById("rezaga").value,
+        observaciones: document.getElementById("observaciones").value,
+        ldolar: document.getElementById("chkDolar").checked,
+        producto: "{{ producto }}",
+        partidas: partidas
+    };
+    {% else %}
+    const payload = {
+        fecha: document.getElementById("fecha_venta").value,
+        cliente: document.getElementById("cCliente").value,
+        lote: document.getElementById("lote").value,
+        recibo: document.getElementById("recibo").value,
+        observaciones: document.getElementById("observaciones").value,
+        ldolar: document.getElementById("chkDolar").checked,
+        producto: "{{ producto }}",
+        partidas: partidas
+    };
+    {% endif %}
+
+    fetch(window.location.pathname, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.ok) {
+            alert("Venta actualizada correctamente");
+            window.history.back();
+        } else {
+            alert(res.error);
+        }
+    });
+});
+
+function eliminar(i) {
+    partidas.splice(i, 1);
+    renderTabla();
+    renderCortes(); // 🔑 recalcular cortes disponibles
+}
+
+btn.addEventListener("click", function () {
+    const cat = categoria.value;
+    const r = parseFloat(rejas.value) || 0;
+    const pesoCalc = limpiarNumero(pesoTotal.value);
+    const precio = limpiarNumero(precioUnitario.value);
+    const importe = r * precio;
+
+    const huertaTxt = document.getElementById("cHuerta").selectedOptions[0].text;
+    const corteTxt  = document.getElementById("dCorte").value;
+
+    // 🔒 VALIDACIÓN: rejas y precio mayores que cero
+    if (pesoCalc > kilosDisponiblesCorte) {
+        alert(
+            "El peso capturado excede los kilos disponibles del corte.\n" +
+            "Disponibles: " + kilosDisponiblesCorte.toFixed(2) + " kg"
+        );
+        return;
+    }
+
+    const corteNorm = normalizarFecha(corteTxt);
+    const huertaId = parseInt(document.getElementById("cHuerta").value);
+    const kilosBase = parseFloat(
+        document.getElementById("dCorte")
+            .selectedOptions[0]
+            ?.dataset.base || 0
+    );
+
+    const usados = kilosUsadosEnHuertaCorte(huertaId, corteTxt);
+    const disponiblesReales = kilosBase - usados;
+
+    // 🔒 VALIDACIÓN: no permitir exceder el inventario del corte
+
+    console.log(
+        "[VALIDACIÓN CORTE]",
+        {
+            corte: corteTxt,
+            kilos_base: kilosBase,
+            usados_actuales: usados,
+            disponibles_reales: disponiblesReales,
+            peso_intentado: pesoCalc
+        }
+    );
+
+    if (pesoCalc > disponiblesReales) {
+        alert(
+            "Este corte ya tiene kilos registrados.\n" +
+            "Disponibles reales: " + disponiblesReales.toFixed(7) + " kg"
+        );
+        return;
+    }
+
+    if (!cat) {
+        alert("Debe seleccionar una categoría");
+        return;
+    }
+
+    if (!corteTxt) {
+        alert("Debe seleccionar la fecha de corte");
+        return;
+    }
+
+    if (r <= 0 || precio <= 0 || pesoCalc <= 0) {
+        alert("Rejas, precio y peso deben ser mayores que cero");
+        return;
+    }
+
+    if (!clienteSel.value) {
+        alert("Debe seleccionar un cliente");
+        return;
+    }
+    
+    partidas.push({
+        producto_id: parseInt(categoriaSel.value),
+        categoria: categoriaSel.selectedOptions[0].text,
+        rejas: r,
+        peso: pesoCalc,
+        precio: precio,
+        importe: importe,
+        huerta_id: parseInt(document.getElementById("cHuerta").value),
+        huerta: huertaTxt,
+        corte: corteTxt
+    });
+
+    renderTabla();
+    renderCortes();
+    corteSel.value = corteTxt;
+    kilosDisponiblesCorte = parseFloat(
+        corteSel.selectedOptions[0]?.dataset.kilos || 0
+    );
+
+    // Limpiar campos para siguiente captura
+    rejas.value = "";
+    peso.value = "";
+    precioTotal.value = "";
+});
+
+
+/* ===========================
+   GUARDAR VENTA COMPLETO
+   =========================== */
+document.getElementById("guardarVenta").addEventListener("click", function () {
+
+    if (partidas.length === 0) {
+        alert("Debe agregar al menos una partida");
+        return;
+    }
+
+    {% if clientes=="empacadoras" %}
+    const payload = {
+        cliente: cCliente.value,
+        fecha: fecha_venta.value,
+        lote: lote.value,
+        recibo: recibo.value,
+        rezaga: rezaga.value,
+        producto: productoAdd.value,
+        huerta: cHuerta.value,
+        observaciones: observaciones.value,
+        ldolar: chkDolar.checked ? 1 : 0,
+        partidas: partidas    
+    };
+    {% else %}
+    const payload = {
+        cliente: cCliente.value,
+        fecha: fecha_venta.value,
+        lote: lote.value,
+        recibo: recibo.value,
+        producto: productoAdd.value,
+        huerta: cHuerta.value,
+        observaciones: observaciones.value,
+        ldolar: chkDolar.checked ? 1 : 0,
+        partidas: partidas    
+    };
+    {% endif %}
+
+    fetch("{{ url_for('nueva_venta') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(resp => {
+        if (resp.ok) {
+            window.location.href = "{{ url_for('ventas') }}";
+        } else {
+            alert(resp.error);
+        }
+    });
+});
+
+</script>
+
+<script>
+/* ===========================
+   CARGAR CATEGORÍAS DINÁMICAMENTE
+=========================== */
+const productoSel = document.getElementById("productoAdd");
+const categoriaSel = document.getElementById("categoriaAdd");
+
+function cargarCategorias() {
+    const cliente = clienteSel.value;
+    const producto = productoSel.value;
+
+    if (!cliente || !producto) return;
+
+    fetch(`/api/categorias?cliente=${cliente}&producto=${producto}`)
+        .then(r => r.json())
+        .then(data => {
+
+            categoriaSel.innerHTML = '<option value="">-- Seleccione categoría --</option>';
+
+            data.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.nId;
+                opt.textContent = c.cDescripcion;
+                opt.dataset.peso = c.nPeso_reja;   // útil después
+                categoriaSel.appendChild(opt);
+            });
+        });
+}
+
+// Disparadores
+clienteSel.addEventListener("change", cargarCategorias);
+productoSel.addEventListener("change", cargarCategorias);
+
+categoriaSel.addEventListener("change", function () {
+    const peso = this.selectedOptions[0]?.dataset.peso || 0;
+    document.getElementById("peso").value = peso;
+    recalcularPeso();
+});
+
+</script>
+
+<script>
+/* ===========================
+   CARGAR CORTES DINÁMICAMENTE
+=========================== */
+let kilosDisponiblesCorte = 0;
+let cortesBase = [];
+const huertaSel   = document.getElementById("cHuerta");
+const fechaSel    = document.getElementById("fecha_venta");
+const corteSel    = document.getElementById("dCorte");
+
+function renderCortes() {
+
+    const huertaId = parseInt(document.getElementById("cHuerta").value);
+
+    corteSel.innerHTML = `<option value="">-- Seleccione corte --</option>`;
+
+    cortesBase.forEach((corte, i) => {
+
+        const usados = kilosUsadosEnHuertaCorte(
+            huertaId,
+            corte.dFecha
+        );
+        const disponibles = corte.kilos_base - usados;
+        const opt = document.createElement("option");
+        opt.value = normalizarFecha(corte.dFecha);
+
+        if (disponibles <= 0) {
+            opt.textContent = `${opt.value} (0.00 kg - agotado)`;
+            opt.disabled = true;
+            opt.dataset.kilos = 0;
+        } else {
+            opt.textContent = `${opt.value} ("${formatoNumero.format(disponibles)} kg")`;
+            opt.dataset.base = corte.kilos_base; 
+            opt.dataset.kilos = disponibles;
+        }
+
+        corteSel.appendChild(opt);
+
+        if (i === 0 && disponibles > 0) {
+            kilosDisponiblesCorte = disponibles;
+        }
+    });
+}
+
+function cargarCortes() {
+
+    const producto = productoSel.value;
+    const huerta   = huertaSel.value;
+    const fecha    = fechaSel.value;
+
+    if (!producto || !huerta || !fecha) return;
+
+    cortesBase=[];
+    kilosDisponiblesCorte = 0;
+    corteSel.innerHTML = `<option value="">-- Seleccione corte --</option>`;
+
+    fetch(`/api/cortes/edicion?producto=${producto}&huerta=${huerta}&fecha=${fecha}&venta={{ venta.nId }}`)
+        .then(r => r.json())
+        .then(data => {
+
+            cortesBase = data.map(r => {
+                const kb = parseFloat(r.kilos_base);
+                return {
+                    dFecha: r.dFecha,
+                    kilos_base: kb
+                };
+            });
+
+            renderCortes();
+        });
+}
+
+productoSel.addEventListener("change", cargarCortes);
+huertaSel.addEventListener("change", cargarCortes);
+fechaSel.addEventListener("change", cargarCortes);
+corteSel.addEventListener("change", function () {
+    kilosDisponiblesCorte = parseFloat(this.selectedOptions[0].dataset.kilos || 0);
+
+}
+);
+
+</script>
+
+<script>
+const partidasIniciales = {{ partidas | tojson }};
+partidas = partidasIniciales;
+renderTabla();
+
+document.getElementById("cCliente").value = "{{ venta['n' ~ clientes ~ '_Id'] }}";
+document.getElementById("fecha_venta").value = "{{ venta.dFecha_venta }}";
+{% if clientes == "empacadoras" %}
+document.getElementById("lote").value = "{{ venta.cLote }}";
+document.getElementById("recibo").value = "{{ venta.cRecibo }}";
+document.getElementById("rezaga").value = "{{ venta.nRejas_Rezaga if venta.nRejas_Rezaga else 0 }}";
+{% else %}
+document.getElementById("lote").value = "{{ venta.cFolio }}";
+document.getElementById("recibo").value = "{{ venta.cRecibo }}";
+{% endif %}
+document.getElementById("observaciones").value = "{{ venta.cObservaciones }}";
+
+document.getElementById("chkDolar").checked =
+    {{ 'true' if venta.nImporte_USD > 0 else 'false' }};
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const clienteId = "{{ cliente_venta_id }}";
+    const sel = document.getElementById("cCliente");
+
+    if (clienteId && sel) {
+        sel.value = clienteId;
+        sel.dispatchEvent(new Event("change"));
+    }
+});
+</script>
+
+{% endblock %}
